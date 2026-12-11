@@ -1,0 +1,701 @@
+{
+  "session_id": "ya-0009",
+  "date_utc": "2026-12-05T19:24:25+00:00",
+  "asana_id": "vrikshasana",
+  "asana_name": "Vrikshasana (Tree Pose)",
+  "source_type": "live_webcam",
+  "duration_seconds": 159.2,
+  "overall_score": null,
+  "classification": "Unable to Assess",
+  "measurement_coverage": 0.38,
+  "mean_confidence": 0.972,
+  "validation_status": "provisional",
+  "identified_corrections": "Aligned within target range",
+  "joints": [
+    {
+      "joint_key": "standing_knee",
+      "label": "Standing Knee Extension",
+      "current_angle": null,
+      "target_angle": 175.0,
+      "min_acceptable": 165.0,
+      "max_acceptable": 180.0,
+      "deviation_deg": null,
+      "status": "unable",
+      "instruction": "Standing Knee Extension: landmark visibility too low to assess reliably."
+    },
+    {
+      "joint_key": "raised_knee",
+      "label": "Raised Knee Flexion",
+      "current_angle": null,
+      "target_angle": 55.0,
+      "min_acceptable": 35.0,
+      "max_acceptable": 85.0,
+      "deviation_deg": null,
+      "status": "unable",
+      "instruction": "Raised Knee Flexion: landmark visibility too low to assess reliably."
+    },
+    {
+      "joint_key": "raised_hip_abduction",
+      "label": "Raised Hip Opening",
+      "current_angle": null,
+      "target_angle": 125.0,
+      "min_acceptable": 108.0,
+      "max_acceptable": 145.0,
+      "deviation_deg": null,
+      "status": "unable",
+      "instruction": "Raised Hip Opening: landmark visibility too low to assess reliably."
+    },
+    {
+      "joint_key": "torso_lateral_tilt",
+      "label": "Torso Vertical Balance",
+      "current_angle": -3.7,
+      "target_angle": 0.0,
+      "min_acceptable": -6.0,
+      "max_acceptable": 6.0,
+      "deviation_deg": 0.0,
+      "status": "correct",
+      "instruction": "Torso Vertical Balance is within the target range (-6°–6°)."
+    },
+    {
+      "joint_key": "hip_level",
+      "label": "Pelvic Levelness",
+      "current_angle": 3.6,
+      "target_angle": 0.0,
+      "min_acceptable": -6.0,
+      "max_acceptable": 6.0,
+      "deviation_deg": 0.0,
+      "status": "correct",
+      "instruction": "Pelvic Levelness is within the target range (-6°–6°)."
+    }
+  ],
+  "angle_timeline": [
+    {
+      "time_s": 0.0,
+      "overall_score": null
+    },
+    {
+      "time_s": 0.5,
+      "overall_score": null
+    },
+    {
+      "time_s": 1.3,
+      "overall_score": null
+    },
+    {
+      "time_s": 1.9,
+      "overall_score": null
+    },
+    {
+      "time_s": 32.2,
+      "overall_score": null
+    },
+    {
+      "time_s": 32.7,
+      "overall_score": null
+    },
+    {
+      "time_s": 33.2,
+      "overall_score": null
+    },
+    {
+      "time_s": 33.8,
+      "overall_score": null
+    },
+    {
+      "time_s": 34.4,
+      "overall_score": null
+    },
+    {
+      "time_s": 34.9,
+      "overall_score": null
+    },
+    {
+      "time_s": 35.6,
+      "overall_score": null
+    },
+    {
+      "time_s": 36.2,
+      "overall_score": null
+    },
+    {
+      "time_s": 36.7,
+      "overall_score": null
+    },
+    {
+      "time_s": 37.2,
+      "overall_score": null
+    },
+    {
+      "time_s": 37.9,
+      "overall_score": null
+    },
+    {
+      "time_s": 38.5,
+      "overall_score": null
+    },
+    {
+      "time_s": 39.1,
+      "overall_score": null
+    },
+    {
+      "time_s": 39.7,
+      "overall_score": null
+    },
+    {
+      "time_s": 40.2,
+      "overall_score": null
+    },
+    {
+      "time_s": 40.8,
+      "overall_score": null
+    },
+    {
+      "time_s": 41.3,
+      "overall_score": null
+    },
+    {
+      "time_s": 41.9,
+      "overall_score": null
+    },
+    {
+      "time_s": 42.4,
+      "overall_score": null
+    },
+    {
+      "time_s": 43.0,
+      "overall_score": null
+    },
+    {
+      "time_s": 43.6,
+      "overall_score": null
+    },
+    {
+      "time_s": 44.1,
+      "overall_score": null
+    },
+    {
+      "time_s": 44.6,
+      "overall_score": null
+    },
+    {
+      "time_s": 45.2,
+      "overall_score": null
+    },
+    {
+      "time_s": 45.8,
+      "overall_score": null
+    },
+    {
+      "time_s": 46.4,
+      "overall_score": null
+    },
+    {
+      "time_s": 46.9,
+      "overall_score": null
+    },
+    {
+      "time_s": 47.4,
+      "overall_score": null
+    },
+    {
+      "time_s": 48.0,
+      "overall_score": null
+    },
+    {
+      "time_s": 48.7,
+      "overall_score": null
+    },
+    {
+      "time_s": 49.2,
+      "overall_score": null
+    },
+    {
+      "time_s": 49.8,
+      "overall_score": null
+    },
+    {
+      "time_s": 50.3,
+      "overall_score": null
+    },
+    {
+      "time_s": 50.9,
+      "overall_score": null
+    },
+    {
+      "time_s": 51.5,
+      "overall_score": null
+    },
+    {
+      "time_s": 52.1,
+      "overall_score": null
+    },
+    {
+      "time_s": 52.8,
+      "overall_score": null
+    },
+    {
+      "time_s": 53.3,
+      "overall_score": null
+    },
+    {
+      "time_s": 53.9,
+      "overall_score": null
+    },
+    {
+      "time_s": 54.6,
+      "overall_score": null
+    },
+    {
+      "time_s": 55.1,
+      "overall_score": null
+    },
+    {
+      "time_s": 55.6,
+      "overall_score": null
+    },
+    {
+      "time_s": 56.1,
+      "overall_score": null
+    },
+    {
+      "time_s": 56.6,
+      "overall_score": null
+    },
+    {
+      "time_s": 57.2,
+      "overall_score": null
+    },
+    {
+      "time_s": 57.8,
+      "overall_score": null
+    },
+    {
+      "time_s": 58.3,
+      "overall_score": null
+    },
+    {
+      "time_s": 58.8,
+      "overall_score": null
+    },
+    {
+      "time_s": 59.3,
+      "overall_score": null
+    },
+    {
+      "time_s": 59.9,
+      "overall_score": null
+    },
+    {
+      "time_s": 60.5,
+      "overall_score": null
+    },
+    {
+      "time_s": 61.1,
+      "overall_score": null
+    },
+    {
+      "time_s": 61.7,
+      "overall_score": null
+    },
+    {
+      "time_s": 62.2,
+      "overall_score": null
+    },
+    {
+      "time_s": 62.9,
+      "overall_score": null
+    },
+    {
+      "time_s": 63.6,
+      "overall_score": null
+    },
+    {
+      "time_s": 64.1,
+      "overall_score": null
+    },
+    {
+      "time_s": 64.7,
+      "overall_score": null
+    },
+    {
+      "time_s": 65.3,
+      "overall_score": null
+    },
+    {
+      "time_s": 65.8,
+      "overall_score": null
+    },
+    {
+      "time_s": 66.4,
+      "overall_score": null
+    },
+    {
+      "time_s": 66.9,
+      "overall_score": null
+    },
+    {
+      "time_s": 67.5,
+      "overall_score": null
+    },
+    {
+      "time_s": 68.1,
+      "overall_score": null
+    },
+    {
+      "time_s": 68.6,
+      "overall_score": null
+    },
+    {
+      "time_s": 69.2,
+      "overall_score": null
+    },
+    {
+      "time_s": 69.7,
+      "overall_score": null
+    },
+    {
+      "time_s": 90.2,
+      "overall_score": null
+    },
+    {
+      "time_s": 90.9,
+      "overall_score": null
+    },
+    {
+      "time_s": 91.4,
+      "overall_score": null,
+      "torso_lateral_tilt": 1.2,
+      "hip_level": 4.4
+    },
+    {
+      "time_s": 92.0,
+      "overall_score": null,
+      "torso_lateral_tilt": 2.8,
+      "hip_level": 2.8
+    },
+    {
+      "time_s": 92.6,
+      "overall_score": null,
+      "torso_lateral_tilt": 3.8,
+      "hip_level": 1.1
+    },
+    {
+      "time_s": 93.1,
+      "overall_score": null,
+      "torso_lateral_tilt": 4.6,
+      "hip_level": 2.9
+    },
+    {
+      "time_s": 93.7,
+      "overall_score": null,
+      "torso_lateral_tilt": 3.9,
+      "hip_level": 2.4
+    },
+    {
+      "time_s": 94.5,
+      "overall_score": null,
+      "torso_lateral_tilt": 3.7,
+      "hip_level": 2.1
+    },
+    {
+      "time_s": 95.1,
+      "overall_score": null,
+      "torso_lateral_tilt": 0.3,
+      "hip_level": 1.9
+    },
+    {
+      "time_s": 95.6,
+      "overall_score": null,
+      "torso_lateral_tilt": 0.4,
+      "hip_level": -2.3
+    },
+    {
+      "time_s": 119.5,
+      "overall_score": null,
+      "torso_lateral_tilt": 2.2,
+      "hip_level": -2.3
+    },
+    {
+      "time_s": 120.1,
+      "overall_score": null,
+      "torso_lateral_tilt": 0.8,
+      "hip_level": 1.6
+    },
+    {
+      "time_s": 120.7,
+      "overall_score": null,
+      "torso_lateral_tilt": -0.6,
+      "hip_level": 3.5
+    },
+    {
+      "time_s": 121.2,
+      "overall_score": null,
+      "torso_lateral_tilt": -1.4,
+      "hip_level": 2.1
+    },
+    {
+      "time_s": 121.8,
+      "overall_score": null,
+      "torso_lateral_tilt": -0.4,
+      "hip_level": 1.8
+    },
+    {
+      "time_s": 122.3,
+      "overall_score": null,
+      "torso_lateral_tilt": -7.3,
+      "hip_level": 10.6
+    },
+    {
+      "time_s": 123.0,
+      "overall_score": null,
+      "torso_lateral_tilt": -5.7,
+      "hip_level": 4.5
+    },
+    {
+      "time_s": 123.6,
+      "overall_score": null,
+      "torso_lateral_tilt": -3.7,
+      "hip_level": 3.5
+    },
+    {
+      "time_s": 124.2,
+      "overall_score": null,
+      "torso_lateral_tilt": -2.6,
+      "hip_level": 3.0
+    },
+    {
+      "time_s": 124.7,
+      "overall_score": null,
+      "torso_lateral_tilt": -2.6,
+      "hip_level": 2.1
+    },
+    {
+      "time_s": 125.3,
+      "overall_score": null,
+      "torso_lateral_tilt": -2.9,
+      "hip_level": 1.3
+    },
+    {
+      "time_s": 125.9,
+      "overall_score": null,
+      "torso_lateral_tilt": -3.5,
+      "hip_level": 2.0
+    },
+    {
+      "time_s": 126.5,
+      "overall_score": null,
+      "torso_lateral_tilt": -3.9,
+      "hip_level": 2.5
+    },
+    {
+      "time_s": 127.0,
+      "overall_score": null,
+      "torso_lateral_tilt": -3.9,
+      "hip_level": 2.9
+    },
+    {
+      "time_s": 127.6,
+      "overall_score": null,
+      "torso_lateral_tilt": -4.2,
+      "hip_level": 3.0
+    },
+    {
+      "time_s": 128.1,
+      "overall_score": null,
+      "torso_lateral_tilt": -5.9,
+      "hip_level": 4.1
+    },
+    {
+      "time_s": 128.7,
+      "overall_score": null,
+      "torso_lateral_tilt": -9.5,
+      "hip_level": 5.8
+    },
+    {
+      "time_s": 129.2,
+      "overall_score": null,
+      "torso_lateral_tilt": -10.7,
+      "hip_level": 6.7
+    },
+    {
+      "time_s": 129.9,
+      "overall_score": null,
+      "torso_lateral_tilt": -11.0,
+      "hip_level": 7.6
+    },
+    {
+      "time_s": 130.5,
+      "overall_score": null,
+      "torso_lateral_tilt": -9.7,
+      "hip_level": 6.8
+    },
+    {
+      "time_s": 131.0,
+      "overall_score": null,
+      "torso_lateral_tilt": -9.2,
+      "hip_level": 6.9
+    },
+    {
+      "time_s": 131.5,
+      "overall_score": null,
+      "torso_lateral_tilt": -9.2,
+      "hip_level": 7.1
+    },
+    {
+      "time_s": 132.1,
+      "overall_score": null,
+      "torso_lateral_tilt": -8.7,
+      "hip_level": 6.6
+    },
+    {
+      "time_s": 132.7,
+      "overall_score": null,
+      "torso_lateral_tilt": -7.7,
+      "hip_level": 6.5
+    },
+    {
+      "time_s": 133.2,
+      "overall_score": null,
+      "torso_lateral_tilt": -5.6,
+      "hip_level": 4.4
+    },
+    {
+      "time_s": 133.8,
+      "overall_score": null,
+      "torso_lateral_tilt": -0.7,
+      "hip_level": 3.1
+    },
+    {
+      "time_s": 134.3,
+      "overall_score": null,
+      "torso_lateral_tilt": 0.1,
+      "hip_level": 4.1
+    },
+    {
+      "time_s": 135.2,
+      "overall_score": null,
+      "torso_lateral_tilt": 1.8,
+      "hip_level": 2.8
+    },
+    {
+      "time_s": 135.7,
+      "overall_score": null,
+      "torso_lateral_tilt": 2.2,
+      "hip_level": 2.0
+    },
+    {
+      "time_s": 136.3,
+      "overall_score": null,
+      "torso_lateral_tilt": 1.3,
+      "hip_level": 2.5
+    },
+    {
+      "time_s": 136.8,
+      "overall_score": null,
+      "torso_lateral_tilt": -0.8,
+      "hip_level": 4.6
+    },
+    {
+      "time_s": 137.5,
+      "overall_score": null,
+      "torso_lateral_tilt": -4.4,
+      "hip_level": 7.0
+    },
+    {
+      "time_s": 138.0,
+      "overall_score": null,
+      "torso_lateral_tilt": -4.1,
+      "hip_level": 5.5
+    },
+    {
+      "time_s": 138.6,
+      "overall_score": null,
+      "torso_lateral_tilt": -5.4,
+      "hip_level": 7.0
+    },
+    {
+      "time_s": 139.1,
+      "overall_score": null,
+      "torso_lateral_tilt": -5.2,
+      "hip_level": 5.7
+    },
+    {
+      "time_s": 139.7,
+      "overall_score": null,
+      "torso_lateral_tilt": -5.3,
+      "hip_level": 6.2
+    },
+    {
+      "time_s": 140.2,
+      "overall_score": null,
+      "torso_lateral_tilt": -5.6,
+      "hip_level": 7.1
+    },
+    {
+      "time_s": 140.7,
+      "overall_score": null,
+      "torso_lateral_tilt": -5.8,
+      "hip_level": 7.2
+    },
+    {
+      "time_s": 141.4,
+      "overall_score": null,
+      "torso_lateral_tilt": -5.9,
+      "hip_level": 6.9
+    },
+    {
+      "time_s": 142.5,
+      "overall_score": null,
+      "torso_lateral_tilt": -6.2,
+      "hip_level": 7.0
+    },
+    {
+      "time_s": 143.0,
+      "overall_score": null,
+      "torso_lateral_tilt": -6.6,
+      "hip_level": 6.8
+    },
+    {
+      "time_s": 143.7,
+      "overall_score": null,
+      "torso_lateral_tilt": -8.0,
+      "hip_level": 7.1
+    },
+    {
+      "time_s": 144.4,
+      "overall_score": null,
+      "torso_lateral_tilt": -10.3,
+      "hip_level": 8.1
+    },
+    {
+      "time_s": 145.2,
+      "overall_score": null,
+      "torso_lateral_tilt": -11.9,
+      "hip_level": 9.0
+    },
+    {
+      "time_s": 145.9,
+      "overall_score": null,
+      "torso_lateral_tilt": -13.7,
+      "hip_level": 9.1
+    },
+    {
+      "time_s": 146.6,
+      "overall_score": null,
+      "torso_lateral_tilt": -9.2,
+      "hip_level": 6.9
+    },
+    {
+      "time_s": 147.5,
+      "overall_score": null,
+      "torso_lateral_tilt": -6.4,
+      "hip_level": 5.6
+    }
+  ],
+  "frames": {
+    "initial": "/Users/sarthakkumar/.gemini/antigravity/scratch/yoga_alignment_assessment/data/sessions/ya-0009_initial.jpg",
+    "peak": "/Users/sarthakkumar/.gemini/antigravity/scratch/yoga_alignment_assessment/data/sessions/ya-0009_peak.jpg",
+    "mistake": "/Users/sarthakkumar/.gemini/antigravity/scratch/yoga_alignment_assessment/data/sessions/ya-0009_mistake.jpg",
+    "latest": "/Users/sarthakkumar/.gemini/antigravity/scratch/yoga_alignment_assessment/data/sessions/ya-0009_latest.jpg"
+  }
+}

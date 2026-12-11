@@ -1,0 +1,76 @@
+{
+  "session_id": "ya-0013",
+  "date_utc": "2026-12-06T06:57:14+00:00",
+  "asana_id": "tadasana",
+  "asana_name": "Tadasana (Mountain Pose)",
+  "source_type": "live_webcam",
+  "duration_seconds": 17.7,
+  "overall_score": 89.3,
+  "classification": "Aligned",
+  "measurement_coverage": 1.0,
+  "mean_confidence": 0.86,
+  "validation_status": "verified",
+  "identified_corrections": "Aligned within target range",
+  "joints": [
+    {
+      "label": "Left Knee Extension",
+      "current_angle": 172.3,
+      "target_angle": 176.0,
+      "deviation": 3.7,
+      "status": "Correct"
+    },
+    {
+      "label": "Right Knee Extension",
+      "current_angle": 172.7,
+      "target_angle": 176.0,
+      "deviation": 3.3,
+      "status": "Correct"
+    },
+    {
+      "label": "Left Hip Alignment",
+      "current_angle": 172.2,
+      "target_angle": 175.0,
+      "deviation": 2.8,
+      "status": "Correct"
+    },
+    {
+      "label": "Right Hip Alignment",
+      "current_angle": 167.5,
+      "target_angle": 175.0,
+      "deviation": 7.5,
+      "status": "Correct"
+    },
+    {
+      "label": "Left Arm Hang",
+      "current_angle": 9.1,
+      "target_angle": 14.0,
+      "deviation": 4.9,
+      "status": "Correct"
+    },
+    {
+      "label": "Right Arm Hang",
+      "current_angle": 0.8,
+      "target_angle": 14.0,
+      "deviation": 13.2,
+      "status": "Needs Adjustment"
+    },
+    {
+      "label": "Torso Lateral Balance",
+      "current_angle": 79.0,
+      "target_angle": 90.0,
+      "deviation": 11.0,
+      "status": "Needs Adjustment"
+    },
+    {
+      "label": "Shoulder Level Symmetry",
+      "current_angle": 82.7,
+      "target_angle": 90.0,
+      "deviation": 7.3,
+      "status": "Correct"
+    }
+  ],
+  "angle_timeline": [],
+  "frames": {
+    "latest": "/Users/sarthakkumar/.gemini/antigravity/scratch/yoga_alignment_assessment/data/sessions/ya-0013_latest.jpg"
+  }
+}

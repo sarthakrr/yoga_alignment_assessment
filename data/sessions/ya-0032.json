@@ -1,0 +1,55 @@
+{
+  "session_id": "ya-0032",
+  "date_utc": "2026-12-08T03:56:47+00:00",
+  "asana_id": "vrikshasana",
+  "asana_name": "Vrikshasana (Tree Pose)",
+  "source_type": "live_webcam",
+  "duration_seconds": 14.0,
+  "overall_score": 82.8,
+  "classification": "Aligned",
+  "measurement_coverage": 1.0,
+  "mean_confidence": 0.95,
+  "validation_status": "verified",
+  "identified_corrections": "Aligned within target range",
+  "joints": [
+    {
+      "label": "Standing Knee Extension",
+      "current_angle": 168.5,
+      "target_angle": 175.0,
+      "deviation": 6.5,
+      "status": "Correct"
+    },
+    {
+      "label": "Raised Knee Flexion",
+      "current_angle": 41.0,
+      "target_angle": 55.0,
+      "deviation": 14.0,
+      "status": "Needs Adjustment"
+    },
+    {
+      "label": "Raised Hip Opening",
+      "current_angle": 112.7,
+      "target_angle": 125.0,
+      "deviation": 12.3,
+      "status": "Needs Adjustment"
+    },
+    {
+      "label": "Torso Vertical Balance",
+      "current_angle": 80.2,
+      "target_angle": 90.0,
+      "deviation": 9.8,
+      "status": "Correct"
+    },
+    {
+      "label": "Pelvic Levelness",
+      "current_angle": 78.8,
+      "target_angle": 90.0,
+      "deviation": 11.2,
+      "status": "Needs Adjustment"
+    }
+  ],
+  "angle_timeline": [],
+  "frames": {
+    "latest": "/Users/sarthakkumar/.gemini/antigravity/scratch/yoga_alignment_assessment/data/sessions/ya-0032_latest.jpg"
+  }
+}

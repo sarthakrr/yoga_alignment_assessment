@@ -1,0 +1,50 @@
+{
+  "scoring": {
+    "correct_threshold": 82.0,
+    "minor_threshold": 55.0,
+    "min_coverage_for_valid_score": 0.50,
+    "angle_decay_rate": 2.4,
+    "classification_labels": {
+      "correct": "Correct Alignment",
+      "minor": "Slight Misalignment",
+      "significant": "Significant Misalignment",
+      "unable": "Unable to Assess"
+    }
+  },
+  "temporal_feedback": {
+    "smoothing_alpha": 0.35,
+    "window_size": 5,
+    "hysteresis_degrees": 3.0,
+    "min_persistence_frames": 5,
+    "transition_velocity_threshold_deg_per_sec": 45.0,
+    "max_concurrent_instructions": 1,
+    "confirmation_message": "Good! Your alignment is within the target range."
+  },
+  "safety_and_limitations": {
+    "max_recommended_step_degrees": 15.0,
+    "therapeutic_disclaimer": "YOGAALIGN is an educational and research-support alignment assistant. It does not provide medical diagnoses or replace a qualified yoga therapist or healthcare professional. Stop immediately if you experience pain, dizziness, or joint discomfort.",
+    "low_confidence_message": "Some landmarks cannot be measured reliably from this view. Adjust camera framing rather than forcing a correction."
+  },
+  "color_palette_bgr": {
+    "correct": [110, 175, 118],
+    "minor": [90, 185, 235],
+    "significant": [82, 88, 224],
+    "target": [210, 145, 70],
+    "unable": [155, 155, 155],
+    "skeleton_bone": [235, 240, 235],
+    "joint_node": [255, 255, 255]
+  },
+  "color_palette_hex": {
+    "primary_sage": "#8FAF96",
+    "warm_ivory": "#F5EFE5",
+    "forest_green": "#263D35",
+    "muted_gold": "#D9A66C",
+    "card_white": "#FFFFFF",
+    "charcoal": "#26332C",
+    "correct": "#4E9F68",
+    "minor": "#D99B38",
+    "significant": "#C94A4A",
+    "unable": "#8D9690",
+    "target": "#3B82C4"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "capture": {
+    "default_camera_index": 0,
+    "secondary_camera_index": 1,
+    "frame_width": 960,
+    "frame_height": 540,
+    "target_fps": 30,
+    "processing_width": 640,
+    "processing_height": 360
+  },
+  "pose_landmarker": {
+    "model_variant": "full",
+    "model_path": "models/pose_landmarker_full.task",
+    "fallback_model_path": "models/pose_landmarker_lite.task",
+    "min_detection_confidence": 0.5,
+    "min_presence_confidence": 0.5,
+    "min_tracking_confidence": 0.5,
+    "num_poses": 1,
+    "default_visibility_threshold": 0.55
+  },
+  "framing_checks": {
+    "edge_margin_norm": 0.04,
+    "min_body_height_norm": 0.45,
+    "max_body_height_norm": 0.94,
+    "front_view_shoulder_width_min_norm": 0.09,
+    "side_view_shoulder_width_max_norm": 0.14
+  }
+}

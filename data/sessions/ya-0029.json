@@ -1,0 +1,55 @@
+{
+  "session_id": "ya-0029",
+  "date_utc": "2026-12-07T07:47:41+00:00",
+  "asana_id": "adho_mukha_svanasana",
+  "asana_name": "Adho Mukha Svanasana (Downward Facing Dog)",
+  "source_type": "live_webcam",
+  "duration_seconds": 15.6,
+  "overall_score": 84.7,
+  "classification": "Aligned",
+  "measurement_coverage": 1.0,
+  "mean_confidence": 0.86,
+  "validation_status": "verified",
+  "identified_corrections": "Aligned within target range",
+  "joints": [
+    {
+      "label": "Shoulder Openness (Wrist–Shoulder–Hip)",
+      "current_angle": 163.9,
+      "target_angle": 170.0,
+      "deviation": 6.1,
+      "status": "Correct"
+    },
+    {
+      "label": "Hip Flexion Angle (Shoulder–Hip–Knee)",
+      "current_angle": 72.3,
+      "target_angle": 85.0,
+      "deviation": 12.7,
+      "status": "Needs Adjustment"
+    },
+    {
+      "label": "Arm Extension",
+      "current_angle": 163.5,
+      "target_angle": 175.0,
+      "deviation": 11.5,
+      "status": "Needs Adjustment"
+    },
+    {
+      "label": "Knee Angle (Hamstring Allowance)",
+      "current_angle": 161.3,
+      "target_angle": 168.0,
+      "deviation": 6.7,
+      "status": "Correct"
+    },
+    {
+      "label": "Ankle Dorsiflexion",
+      "current_angle": 64.1,
+      "target_angle": 75.0,
+      "deviation": 10.9,
+      "status": "Needs Adjustment"
+    }
+  ],
+  "angle_timeline": [],
+  "frames": {
+    "latest": "/Users/sarthakkumar/.gemini/antigravity/scratch/yoga_alignment_assessment/data/sessions/ya-0029_latest.jpg"
+  }
+}

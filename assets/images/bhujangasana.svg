@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="320" height="220">
+  <rect width="320" height="220" rx="14" fill="#FAF6EE"/>
+  <line x1="24" y1="196" x2="296" y2="196" stroke="#DDD4C3" stroke-width="2" stroke-linecap="round"/>
+  <line x1="110" y1="126" x2="166" y2="184" stroke="#3B82C4" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.75"/>
+  <line x1="166" y1="192" x2="272" y2="192" stroke="#3B82C4" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.75"/>
+  <line x1="92" y1="102" x2="104" y2="118" stroke="#263D35" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="110" y1="126" x2="110" y2="126" stroke="#263D35" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="110" y1="126" x2="124" y2="162" stroke="#263D35" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="124" y1="162" x2="108" y2="190" stroke="#263D35" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="110" y1="126" x2="124" y2="162" stroke="#263D35" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="124" y1="162" x2="108" y2="190" stroke="#263D35" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="110" y1="126" x2="166" y2="184" stroke="#263D35" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="110" y1="126" x2="166" y2="184" stroke="#263D35" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="166" y1="184" x2="166" y2="184" stroke="#263D35" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="166" y1="184" x2="220" y2="190" stroke="#263D35" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="220" y1="190" x2="272" y2="192" stroke="#263D35" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="166" y1="184" x2="220" y2="190" stroke="#263D35" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="220" y1="190" x2="272" y2="192" stroke="#263D35" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="92" cy="102" r="11" fill="#8FAF96" stroke="#263D35" stroke-width="2.5"/>
+  <circle cx="104" cy="118" r="3.6" fill="#D9A66C" stroke="#263D35" stroke-width="1.5"/>
+  <circle cx="110" cy="126" r="3.6" fill="#D9A66C" stroke="#263D35" stroke-width="1.5"/>
+  <circle cx="110" cy="126" r="3.6" fill="#D9A66C" stroke="#263D35" stroke-width="1.5"/>
+  <circle cx="124" cy="162" r="3.6" fill="#D9A66C" stroke="#263D35" stroke-width="1.5"/>
+  <circle cx="124" cy="162" r="3.6" fill="#D9A66C" stroke="#263D35" stroke-width="1.5"/>
+  <circle cx="108" cy="190" r="3.6" fill="#D9A66C" stroke="#263D35" stroke-width="1.5"/>
+  <circle cx="108" cy="190" r="3.6" fill="#D9A66C" stroke="#263D35" stroke-width="1.5"/>
+  <circle cx="166" cy="184" r="3.6" fill="#D9A66C" stroke="#263D35" stroke-width="1.5"/>
+  <circle cx="166" cy="184" r="3.6" fill="#D9A66C" stroke="#263D35" stroke-width="1.5"/>
+  <circle cx="220" cy="190" r="3.6" fill="#D9A66C" stroke="#263D35" stroke-width="1.5"/>
+  <circle cx="220" cy="190" r="3.6" fill="#D9A66C" stroke="#263D35" stroke-width="1.5"/>
+  <circle cx="272" cy="192" r="3.6" fill="#D9A66C" stroke="#263D35" stroke-width="1.5"/>
+  <circle cx="272" cy="192" r="3.6" fill="#D9A66C" stroke="#263D35" stroke-width="1.5"/>
+  <text x="16" y="20" fill="#56665D" font-family="DM Sans, Inter, sans-serif" font-size="11" font-weight="600">Side Profile • Thoracic Lift</text>
+</svg>

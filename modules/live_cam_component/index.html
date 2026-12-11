@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: transparent;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    #wrap {
+      position: relative;
+      width: 100%;
+      height: 750px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #1a2420;
+    }
+
+    #idle {
+      width: 100%;
+      height: 520px;
+      border-radius: 16px;
+      background: #ECE8DF;
+      border: 2px dashed #A8B8AE;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #263D35;
+    }
+
+    video {
+      display: none;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 16px;
+      display: block;
+    }
+
+    #status {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #fff;
+      background: rgba(20, 30, 26, 0.8);
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <div id="idle" style="display:none;">
+    <div style="font-size:1.25rem;font-weight:700;margin-bottom:8px;">Camera Ready</div>
+    <div style="font-size:0.95rem;color:#556B62;">Click <b>Start Camera</b> above to begin live alignment analysis.
+    </div>
+  </div>
+  <div id="wrap" style="display:none;">
+    <video id="vid" playsinline autoplay muted></video>
+    <canvas id="out"></canvas>
+    <div id="status">Starting camera &amp; AI pose model...</div>
+  </div>
+  <script>
+    // Minimal Streamlit Component bridge (no external script needed)
+    function sendMsg(type, data) {
+      window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type }, data), "*");
+    }
+    function setComponentReady() { sendMsg("streamlit:componentReady", { apiVersion: 1 }); }
+    function setFrameHeight(h) { sendMsg("streamlit:setFrameHeight", { height: h }); }
+    function setComponentValue(v) { sendMsg("streamlit:setComponentValue", { value: v }); }
+
+    let CFG = { asanaName: "Vrikshasana", jointTargets: {}, showTarget: true, showArcs: true, showArrows: true, mirror: true, isPlaying: false };
+    let stream = null;
+    let pose = null;
+    let running = false;
+    let lastTime = performance.now();
+    let fps = 0;
+    let holdSec = 0;
+    let lastEmit = 0;
+
+    const idleEl = document.getElementById("idle");
+    const wrapEl = document.getElementById("wrap");
+    const video = document.getElementById("vid");
+    const canvas = document.getElementById("out");
+    const ctx = canvas.getContext("2d");
+    const statusEl = document.getElementById("status");
+
+    function calcAngle(a, b, c) {
+      const abx = a.x - b.x, aby = a.y - b.y;
+      const cbx = c.x - b.x, cby = c.y - b.y;
+      const dot = abx * cbx + aby * cby;
+      const mag = Math.hypot(abx, aby) * Math.hypot(cbx, cby);
+      if (mag < 1e-6) return null;
+      return Math.round((Math.acos(Math.max(-1, Math.min(1, dot / mag))) * 180) / Math.PI);
+    }
+
+    function drawPill(text, x, y, bg = "rgba(28,38,34,0.84)", fg = "#FFFFFF", font = "bold 14px system-ui") {
+      ctx.font = font;
+      const m = ctx.measureText(text);
+      const padX = 8, h = 22;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(x, y - h + 5, m.width + padX * 2, h, 6);
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.fillText(text, x + padX, y);
+    }
+
+    function onResults(results) {
+      if (!running) return;
+      statusEl.style.display = "none";
+      const W = canvas.width = video.videoWidth || 1280;
+      const H = canvas.height = video.videoHeight || 720;
+
+      const now = performance.now();
+      const dt = now - lastTime;
+      if (dt > 0) fps = Math.round(0.85 * fps + 0.15 * (1000 / dt));
+      lastTime = now;
+
+      ctx.save();
+      if (CFG.mirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(results.image, 0, 0, W, H);
+      ctx.restore();
+
+      const lmRaw = results.poseLandmarks;
+      if (!lmRaw || lmRaw.length < 33) {
+        drawPill("No person detected — step back into frame", 20, 40, "rgba(180,40,40,0.85)");
+        drawPill(`LIVE | ${fps} FPS`, W - 125, 34, "rgba(28,38,34,0.85)");
+        return;
+      }
+
+      const lm = lmRaw.map(p => ({ x: (CFG.mirror ? (1 - p.x) : p.x) * W, y: p.y * H, v: p.visibility ?? 1.0 }));
+      const hipCx = (lm[23].x + lm[24].x) / 2, hipCy = (lm[23].y + lm[24].y) / 2;
+      const shCx = (lm[11].x + lm[12].x) / 2, shCy = (lm[11].y + lm[12].y) / 2;
+
+      if (CFG.showTarget) {
+        const torsoLen = Math.max(80, Math.hypot(shCx - hipCx, shCy - hipCy));
+        const shHalf = Math.max(35, Math.abs(lm[12].x - lm[11].x) * 0.5);
+        const hipHalf = Math.max(28, Math.abs(lm[24].x - lm[23].x) * 0.5);
+        const refPts = {
+          lSh: { x: hipCx - shHalf, y: hipCy - torsoLen }, rSh: { x: hipCx + shHalf, y: hipCy - torsoLen },
+          lElb: { x: hipCx - shHalf * 1.45, y: hipCy - torsoLen * 1.35 }, rElb: { x: hipCx + shHalf * 1.45, y: hipCy - torsoLen * 1.35 },
+          lWri: { x: hipCx - shHalf * 1.1, y: hipCy - torsoLen * 1.75 }, rWri: { x: hipCx + shHalf * 1.1, y: hipCy - torsoLen * 1.75 },
+          lHip: { x: hipCx - hipHalf, y: hipCy }, rHip: { x: hipCx + hipHalf, y: hipCy },
+          lKnee: { x: hipCx - hipHalf, y: hipCy + torsoLen * 0.85 }, rKnee: { x: hipCx + hipHalf, y: hipCy + torsoLen * 0.85 },
+          lAnk: { x: hipCx - hipHalf, y: hipCy + torsoLen * 1.65 }, rAnk: { x: hipCx + hipHalf, y: hipCy + torsoLen * 1.65 },
+        };
+        const refConns = [["lSh", "rSh"], ["lSh", "lElb"], ["lElb", "lWri"], ["rSh", "rElb"], ["rElb", "rWri"], ["lSh", "lHip"], ["rSh", "rHip"], ["lHip", "rHip"], ["lHip", "lKnee"], ["lKnee", "lAnk"], ["rHip", "rKnee"], ["rKnee", "rAnk"]];
+        ctx.save(); ctx.setLineDash([8, 5]); ctx.strokeStyle = "rgba(239,68,68,0.88)"; ctx.lineWidth = 3;
+        for (const [a, b] of refConns) { ctx.beginPath(); ctx.moveTo(refPts[a].x, refPts[a].y); ctx.lineTo(refPts[b].x, refPts[b].y); ctx.stroke(); }
+        ctx.restore();
+      }
+
+      const conns = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
+      ctx.lineWidth = 3.5; ctx.strokeStyle = "#FFFFFF";
+      for (const [a, b] of conns) {
+        if (lm[a].v > 0.45 && lm[b].v > 0.45) { ctx.beginPath(); ctx.moveTo(lm[a].x, lm[a].y); ctx.lineTo(lm[b].x, lm[b].y); ctx.stroke(); }
+      }
+      for (const idx of [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) {
+        if (lm[idx].v > 0.45) {
+          ctx.fillStyle = "#4ADE80"; ctx.beginPath(); ctx.arc(lm[idx].x, lm[idx].y, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 2; ctx.stroke();
+        }
+      }
+
+      const joints = [
+        { key: "left_elbow", label: "L Elb", a: 11, b: 13, c: 15, tgt: 165 },
+        { key: "right_elbow", label: "R Elb", a: 12, b: 14, c: 16, tgt: 165 },
+        { key: "left_shoulder", label: "L Sh", a: 23, b: 11, c: 13, tgt: 160 },
+        { key: "right_shoulder", label: "R Sh", a: 24, b: 12, c: 14, tgt: 160 },
+        { key: "left_knee", label: "L Knee", a: 23, b: 25, c: 27, tgt: 175 },
+        { key: "right_knee", label: "R Knee", a: 24, b: 26, c: 28, tgt: 175 },
+      ];
+
+      let alignedCount = 0, totalCount = 0, worstJoint = null, worstDev = -1;
+      const jointAngles = {};
+
+      for (const j of joints) {
+        if (lm[j.a].v < 0.5 || lm[j.b].v < 0.5 || lm[j.c].v < 0.5) continue;
+        const ang = calcAngle(lm[j.a], lm[j.b], lm[j.c]);
+        if (ang === null) continue;
+        const tgtSpec = CFG.jointTargets[j.key];
+        const tgt = tgtSpec ? Math.round(tgtSpec.target) : j.tgt;
+        const tol = tgtSpec ? (tgtSpec.tolerance || 15) : 15;
+        const dev = Math.abs(ang - tgt);
+        totalCount++;
+        if (dev <= tol) alignedCount++;
+        if (dev > worstDev) { worstDev = dev; worstJoint = { label: tgtSpec ? tgtSpec.label : j.label, dev, ang, tgt }; }
+
+        jointAngles[j.key] = { angle: ang, target: tgt, deviation: dev, label: tgtSpec ? tgtSpec.label : j.label };
+
+        const col = "#4ADE80";
+        ctx.strokeStyle = col; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(lm[j.a].x, lm[j.a].y); ctx.lineTo(lm[j.b].x, lm[j.b].y); ctx.lineTo(lm[j.c].x, lm[j.c].y); ctx.stroke();
+        if (CFG.showArcs) { ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(lm[j.b].x, lm[j.b].y, 24, 0, Math.PI * 1.2); ctx.stroke(); }
+        const diff = tgt - ang;
+        const changeStr = Math.abs(diff) <= tol ? "OK" : `change ${diff > 0 ? "+" : ""}${diff}°`;
+        drawPill(`${j.label}: ${ang}° (${changeStr})`, lm[j.b].x + 10, lm[j.b].y - 8, "rgba(28,38,34,0.85)", col);
+      }
+
+      const scorePct = totalCount > 0 ? Math.round((alignedCount / totalCount) * 100) : 0;
+      if (scorePct >= 70) holdSec += dt / 1000;
+      const visArr = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].map(i => lm[i].v);
+      const avgVis = Math.round((visArr.reduce((a, b) => a + b, 0) / visArr.length) * 100);
+      const devs = Object.values(jointAngles).map(j => j.deviation);
+      const avgDev = devs.length > 0 ? devs.reduce((a, b) => a + b, 0) / devs.length : 50;
+      const scorePct = totalCount > 0 ? Math.max(0, Math.min(100, Math.round(100 - avgDev * 1.4))) : 0;
+      if (scorePct >= 70) holdSec += dt / 1000;
+      const visArr = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].map(i => lm[i].v);
+      const avgVis = Math.round((visArr.reduce((a, b) => a + b, 0) / visArr.length) * 100);
+
+      drawPill(`${CFG.asanaName} | ${alignedCount}/${totalCount} Targets Aligned`, 16, 36, "rgba(38,61,53,0.9)", "#FFFFFF", "bold 16px system-ui");
+      drawPill(`LIVE | ${fps} FPS`, W - 125, 36, "rgba(38,61,53,0.9)", "#4ADE80", "bold 14px system-ui");
+      if (worstJoint && worstDev > 10) {
+        const dir = worstJoint.ang < worstJoint.tgt ? "open/extend" : "bend/rotate";
+        drawPill(`${worstJoint.label}: ${worstJoint.dev}° off target (${dir} ${worstJoint.dev}°)`, 16, H - 18, "rgba(220,38,38,0.9)", "#FFFFFF", "bold 15px system-ui");
+      }
+
+      // Send telemetry back to Python Streamlit every 1.2s
+      if (now - lastEmit > 1200) {
+        lastEmit = now;
+        setComponentValue({
+          score: scorePct,
+          confidence: avgVis,
+          visibility: avgVis,
+          fps: fps,
+          latency_ms: Math.round(dt),
+          hold_seconds: Number(holdSec.toFixed(1)),
+          joint_angles: jointAngles,
+          ts: Date.now()
+        });
+      }
+    }
+    // Send telemetry + snapshot back to Python Streamlit every 1.2s
+    if (now - lastEmit > 1200) {
+      lastEmit = now;
+      let snap = null;
+      try { snap = canvas.toDataURL("image/jpeg", 0.7); } catch (e) { }
+      setComponentValue({
+        score: scorePct,
+        confidence: avgVis,
+        visibility: avgVis,
+        fps: fps,
+        latency_ms: Math.round(dt),
+        hold_seconds: Number(holdSec.toFixed(1)),
+        joint_angles: jointAngles,
+        snapshot_b64: snap,
+        ts: Date.now()
+      });
+    }
+}
+
+    let starting = false;
+    async function startCamera() {
+      if (running || starting) return;
+      starting = true;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+        video.srcObject = stream;
+        try { await video.play(); } catch (e) { if (e.name !== "AbortError") throw e; }
+        running = true;
+        starting = false;
+        if (!pose) {
+          pose = new Pose({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${f}` });
+          pose.setOptions({ modelComplexity: 1, smoothLandmarks: true, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+          pose.onResults(onResults);
+        }
+        async function loop() {
+          if (!running) return;
+          if (video.readyState >= 2) await pose.send({ image: video });
+          requestAnimationFrame(loop);
+        }
+        loop();
+      } catch (err) {
+        running = false;
+        starting = false;
+        if (err.name !== "AbortError") {
+          statusEl.textContent = "Camera error: " + err.message;
+        }
+      }
+    }
+
+    function stopCamera() {
+      running = false;
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "streamlit:render") {
+        CFG = Object.assign(CFG, event.data.args || {});
+        if (CFG.isPlaying) {
+          idleEl.style.display = "none";
+          wrapEl.style.display = "block";
+          setFrameHeight(760);
+          startCamera();
+        } else {
+          stopCamera();
+          wrapEl.style.display = "none";
+          idleEl.style.display = "flex";
+          setFrameHeight(530);
+        }
+      }
+    });
+
+    setComponentReady();
+    setFrameHeight(530);
+  </script>
+</body>
+
+</html>

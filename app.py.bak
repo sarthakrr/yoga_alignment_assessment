@@ -1,0 +1,1371 @@
+"""YOGAALIGN — Real-Time Yoga Asana Alignment Assessment Platform."""
+
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import cv2
+import numpy as np
+import pandas as pd
+import streamlit as st
+from streamlit_webrtc import WebRtcMode, webrtc_streamer
+
+from utils.helpers import (
+    IMAGES_DIR,
+    ensure_project_directories,
+    format_angle,
+    load_alignment_rules,
+    load_camera_settings,
+    utc_iso_now,
+)
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+from modules.ai_coach import SUGGESTED_QUESTIONS, YogaCoachChatbot, get_llm_status
+from modules.asana_library import AsanaLibrary
+from modules.camera_streaming import LiveAssessmentController, LiveCameraTelemetry
+from modules.pose_detection import PoseDetector
+from modules.report_generator import AssessmentHistoryManager, PDFReportGenerator
+from modules.research_evaluation import ResearchEvaluator
+from modules.video_processing import FrameAssessmentBundle, YogaAssessmentPipeline
+from modules.visual_alignment import VisualAlignmentOverlay
+from utils.styling import (
+    BOTANICAL_DIVIDER_SVG,
+    LOTUS_SVG,
+    PALETTE,
+    clean_html,
+    inject_custom_css,
+    render_html,
+    status_badge_html,
+)
+
+st.set_page_config(
+    page_title="YOGAALIGN — AI Yoga Alignment Assessment",
+    page_icon="🪷",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+NAV_ITEMS = [
+    "Home",
+    "Asana Library",
+    "Live Assessment",
+    "Video Analysis",
+    "AI Coach",
+    "About",
+]
+
+
+@st.cache_resource
+def _get_reference_skeleton_cache() -> Dict[str, Any]:
+    """Extract and cache the 33 MediaPipe target landmarks from each asana's human reference photo."""
+    out: Dict[str, Any] = {}
+    detector = PoseDetector(running_mode="IMAGE")
+    try:
+        lib = AsanaLibrary()
+        for aid in lib.list_asana_ids():
+            img_p = IMAGES_DIR / f"{aid}.jpg"
+            if img_p.exists():
+                frame = cv2.imread(str(img_p))
+                if frame is not None:
+                    res = detector.detect_frame(frame)
+                    if res.detected:
+                        out[aid] = res.landmarks
+    finally:
+        detector.close()
+    return out
+
+
+def _init_state() -> None:
+    ensure_project_directories()
+    defaults: Dict[str, Any] = {
+        "page": "Home",
+        "selected_asana_id": "vrikshasana",
+        "detail_asana_id": None,
+        "webrtc_desired_playing": None,
+        "webrtc_paused": False,
+        "webrtc_assessing": True,
+        "webrtc_key_counter": 0,
+        "webrtc_use_stun": False,
+        "opencv_active": False,
+        "opencv_paused": False,
+        "ref_video_playing": True,
+        "ref_video_loop": True,
+        "expand_ref_video": False,
+        "latest_bundle": None,
+        "latest_telemetry": None,
+        "coach_history_cache": [],
+        "recorded_sessions": [],
+        "live_duration_s": 0.0,
+        "chat_messages": [
+            {
+                "role": "assistant",
+                "content": (
+                    "Welcome to the YOGAALIGN AI Coach. Ask me about any of the eight yoga asanas, "
+                    "posture mechanics, mobility vs. flexibility, balanced nutrition, or recovery habits. "
+                    "I can also reference your latest measured joint angles when available."
+                ),
+                "provider": "Welcome",
+            }
+        ],
+    }
+    for k, v in defaults.items():
+        if k not in st.session_state:
+            st.session_state[k] = v
+
+
+def _asana_card_image_path(asana_id: str) -> Optional[Path]:
+    card_path = IMAGES_DIR / "cards" / f"{asana_id}.jpg"
+    if card_path.exists():
+        return card_path
+    full_path = IMAGES_DIR / f"{asana_id}.jpg"
+    if full_path.exists():
+        return full_path
+    return None
+
+
+def _render_top_navigation(library: AsanaLibrary) -> str:
+    """Render horizontal rounded-box navigation bar with YOGAALIGN branding."""
+    active_asana = library.get_asana(st.session_state["selected_asana_id"])
+    render_html(
+        f"""
+        <div class="ya-topbar">
+            <div class="ya-nav-brand">
+                {LOTUS_SVG}
+                <div>
+                    <div class="ya-nav-title">YOGAALIGN</div>
+                    <div class="ya-nav-sub">Find your balance. Perfect your alignment.</div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="ya-badge badge-target">Active Asana: {active_asana['sanskrit_name']}</span>
+                {status_badge_html(active_asana.get('validation_status', 'provisional').replace('_', ' ').title())}
+            </div>
+        </div>
+        """
+    )
+
+    cols = st.columns(len(NAV_ITEMS))
+    current = st.session_state["page"]
+    for idx, label in enumerate(NAV_ITEMS):
+        is_active = current == label
+        with cols[idx]:
+            if st.button(
+                label,
+                key=f"nav_{label}",
+                type="primary" if is_active else "secondary",
+                width="stretch",
+            ):
+                if current != label:
+                    st.session_state["page"] = label
+                    st.session_state["opencv_active"] = False
+                    st.rerun()
+    return st.session_state["page"]
+
+
+def _render_asana_selector(library: AsanaLibrary, key_prefix: str) -> Dict[str, Any]:
+    asanas = library.list_asanas()
+    id_to_label = {a["id"]: f"{a['sanskrit_name']} — {a['english_name']}" for a in asanas}
+    ids = list(id_to_label.keys())
+    cur_id = st.session_state["selected_asana_id"]
+    idx = ids.index(cur_id) if cur_id in ids else 0
+    chosen = st.selectbox(
+        "Active Yoga Asana",
+        options=ids,
+        index=idx,
+        format_func=lambda x: id_to_label[x],
+        key=f"sel_{key_prefix}",
+    )
+    if chosen != cur_id:
+        st.session_state["selected_asana_id"] = chosen
+        st.session_state["latest_bundle"] = None
+    return library.get_asana(chosen)
+
+
+def _page_home(library: AsanaLibrary) -> None:
+    col_hero, col_photo = st.columns([1.2, 1.0], gap="large")
+    with col_hero:
+        render_html(
+            f"""
+            <div class="ya-hero-card">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                    {LOTUS_SVG}
+                    <span class="ya-badge badge-provisional">Real-Time Alignment AI</span>
+                </div>
+                <div class="ya-hero-h1">Real-Time Yoga Biomechanics &amp; Posture Alignment</div>
+                <div class="ya-hero-tagline">Intelligent pose tracking, joint-angle telemetry, and visual correction.</div>
+                <p class="ya-body" style="margin-bottom:1.1rem;">
+                    Your intelligent yoga companion. Experience real-time posture tracking,
+                    joint-level alignment assessment and personalized corrective guidance.
+                </p>
+            </div>
+            """
+        )
+        b1, b2 = st.columns(2)
+        with b1:
+            if st.button("Start Live Assessment", type="primary", width="stretch"):
+                st.session_state["page"] = "Live Assessment"
+                st.rerun()
+        with b2:
+            if st.button("Explore Asanas", width="stretch"):
+                st.session_state["page"] = "Asana Library"
+                st.rerun()
+
+    with col_photo:
+        hero_path = IMAGES_DIR / "hero_yoga.jpg"
+        if hero_path.exists():
+            st.image(str(hero_path), width="stretch")
+
+    render_html(BOTANICAL_DIVIDER_SVG)
+
+    # B. Product Demonstration Preview
+    st.markdown("### See How YOGAALIGN Guides You")
+    prev_img_col, prev_info_col = st.columns([1.15, 1.0], gap="large")
+    with prev_img_col:
+        demo_img = IMAGES_DIR / "demo_annotated.jpg"
+        if demo_img.exists():
+            st.image(
+                str(demo_img),
+                caption="Live computer vision output: skeleton overlay, target lines & joint angle arcs",
+                width="stretch",
+            )
+    with prev_info_col:
+        render_html(
+            """
+            <div class="ya-card">
+                <div style="font-size:1.12rem;font-weight:700;color:#263D35;margin-bottom:10px;">
+                    Inside Every Real-Time Assessment
+                </div>
+                <div style="margin-bottom:8px;"><strong>1. Instructor Reference:</strong> Side-by-side demonstration clip with starting and final posture cues.</div>
+                <div style="margin-bottom:8px;"><strong>2. User's Webcam &amp; Skeleton Overlay:</strong> Live 33-landmark tracking with color-coded joint lines and dashed blue target guides.</div>
+                <div style="margin-bottom:8px;"><strong>3. Joint Angle Analysis:</strong> Continuous trigonometric calculation of current angle, target range, and exact deviation in degrees.</div>
+                <div><strong>4. Corrective Feedback:</strong> Directional arrows and single-priority instructions that update as your alignment improves.</div>
+            </div>
+            """
+        )
+
+    # C. Simplified Core Intelligence (4 compact cards)
+    st.markdown("### Core Intelligence")
+    c1, c2, c3, c4 = st.columns(4, gap="medium")
+    cards = [
+        ("AI Pose Tracking", "Tracks 33 body landmarks continuously using CPU-powered MediaPipe."),
+        ("Real-Time Joint Analysis", "Computes 3D world and 2D plane joint angles across consecutive frames."),
+        ("Intelligent Posture Corrections", "Pinpoints angular deviation and draws directional arrows to guide adjustment."),
+        ("Expert Reference Comparison", "Compares live alignment against configurable yoga educator target ranges."),
+    ]
+    for col, (title, desc) in zip((c1, c2, c3, c4), cards):
+        with col:
+            render_html(
+                f"""
+                <div class="ya-card" style="min-height:142px;">
+                    <div style="width:30px;height:4px;background:#8FAF96;border-radius:4px;margin-bottom:10px;"></div>
+                    <div style="font-size:1.04rem;font-weight:700;color:#263D35;margin-bottom:6px;">{title}</div>
+                    <div class="ya-muted">{desc}</div>
+                </div>
+                """
+            )
+
+    # D. 4-Asana Preview + Explore All 8 Asanas
+    st.markdown("### Featured Yoga Asanas")
+    preview_asanas = library.list_asanas()[:4]
+    pcols = st.columns(4, gap="medium")
+    for col, asana in zip(pcols, preview_asanas):
+        aid = asana["id"]
+        img_p = _asana_card_image_path(aid)
+        with col:
+            with st.container(border=True):
+                if img_p:
+                    st.image(str(img_p), width="stretch")
+                render_html(
+                    f"""
+                    <div style="font-size:1.04rem;font-weight:700;color:#263D35;">{asana['sanskrit_name']}</div>
+                    <div class="ya-muted" style="margin-bottom:8px;">{asana['english_name']} • {asana['difficulty']}</div>
+                    """
+                )
+                if st.button("Practice", key=f"home_prac_{aid}", width="stretch"):
+                    st.session_state["selected_asana_id"] = aid
+                    st.session_state["page"] = "Live Assessment"
+                    st.rerun()
+
+    _, btn_mid, _ = st.columns([1.4, 1.2, 1.4])
+    with btn_mid:
+        if st.button("Explore All 8 Asanas", type="primary", width="stretch"):
+            st.session_state["page"] = "Asana Library"
+            st.rerun()
+
+    # E. How It Works (3-step horizontal)
+    st.markdown("### How It Works")
+    s1, s2, s3 = st.columns(3, gap="medium")
+    for col, (num, title, desc) in zip(
+        (s1, s2, s3),
+        [
+            ("01", "Select your asana", "Choose from eight therapeutic postures with dedicated joint targets."),
+            ("02", "Follow the instructor reference", "Position yourself using the live framing and camera orientation assistant."),
+            ("03", "Receive live AI alignment feedback", "Follow angle arcs, directional arrows, and real-time coaching cues."),
+        ],
+    ):
+        with col:
+            render_html(
+                f"""
+                <div class="ya-step-card">
+                    <div class="ya-step-num">{num}</div>
+                    <div style="font-size:1.05rem;font-weight:700;color:#263D35;margin-bottom:6px;">{title}</div>
+                    <div class="ya-muted">{desc}</div>
+                </div>
+                """
+            )
+
+    # F. Small Safety & Research Statement
+    render_html(
+        """
+        <div class="ya-disclaimer">
+            <strong>Educational &amp; Research Notice:</strong> YOGAALIGN is an educational and research-support alignment assistant.
+            It does not diagnose medical conditions, guarantee injury prevention, or replace qualified medical or yoga supervision.
+        </div>
+        """
+    )
+
+
+def _render_reference_video_panel(library: AsanaLibrary, asana: Dict[str, Any], key_scope: str) -> None:
+    asana_id = asana["id"]
+    vid_path = library.get_reference_video_path(asana_id)
+    svg_diag = IMAGES_DIR / f"{asana_id}.svg"
+    joints_str = ", ".join(spec["label"] for spec in asana["joint_targets"].values())
+
+    render_html(
+        f"""
+        <div style="font-size:0.78rem;font-weight:700;letter-spacing:0.06em;color:#55715E;margin-bottom:4px;">
+            INSTRUCTOR REFERENCE • {asana['sanskrit_name'].upper()} ({asana['english_name'].upper()})
+        </div>
+        """
+    )
+
+    if library.has_valid_reference_video(asana_id):
+        st.video(
+            str(vid_path),
+            start_time=0,
+            loop=True,
+            autoplay=True,
+            muted=True,
+        )
+    else:
+        st.caption(f"Reference video not available for {asana['sanskrit_name']} (assets/reference_videos/{asana_id}.mp4).")
+
+    phases = asana["phases"]
+    inst_col, diag_col = st.columns([1.65, 0.85], gap="small")
+    with inst_col:
+        render_html(
+            f"""
+            <div class="ya-card" style="padding:0.9rem 1rem;">
+                <div style="font-weight:700;color:#263D35;margin-bottom:6px;">{asana['sanskrit_name']} — {asana['english_name']}</div>
+                <ol style="margin:0;padding-left:18px;font-size:0.84rem;line-height:1.5;color:#26332C;">
+                    <li><strong>Starting position:</strong> {phases['starting_position']}</li>
+                    <li><strong>How to perform:</strong> {phases['correct_execution']}</li>
+                    <li><strong>Final alignment:</strong> {phases['final_holding_position']}</li>
+                </ol>
+                <div class="ya-muted" style="margin-top:6px;font-size:0.78rem;"><strong>Key Joints:</strong> {joints_str}</div>
+            </div>
+            """
+        )
+    with diag_col:
+        if svg_diag.exists():
+            st.image(str(svg_diag), caption="Alignment Diagram", width="stretch")
+
+
+def _page_asana_library(library: AsanaLibrary) -> None:
+    st.markdown("## Eight-Asana Library")
+    st.caption("Authentic posture photography, target joint specifications, and reference demonstration links for all eight therapeutic asanas.")
+
+    asanas = library.list_asanas()
+    for row_start in range(0, len(asanas), 4):
+        cols = st.columns(4, gap="medium")
+        for idx, col in enumerate(cols):
+            if row_start + idx >= len(asanas):
+                continue
+            asana = asanas[row_start + idx]
+            aid = asana["id"]
+            img_path = _asana_card_image_path(aid)
+            joints_str = ", ".join(spec["label"].split(" (")[0] for spec in list(asana["joint_targets"].values())[:3])
+            has_vid = library.has_valid_reference_video(aid)
+            vid_badge = (
+                '<span class="ya-badge badge-correct">Reference Video Ready</span>'
+                if has_vid
+                else '<span class="ya-badge badge-provisional">Video Asset Pending</span>'
+            )
+
+            with col:
+                with st.container(border=True):
+                    if img_path is not None:
+                        st.image(str(img_path), width="stretch")
+                    render_html(
+                        f"""
+                        <div style="font-size:1.08rem;font-weight:700;color:#263D35;margin-top:4px;">{asana['sanskrit_name']}</div>
+                        <div style="font-size:0.88rem;font-weight:600;color:#52705B;margin-bottom:6px;">{asana['english_name']} • {asana['difficulty']}</div>
+                        <div style="margin-bottom:8px;">{vid_badge}</div>
+                        <div class="ya-muted" style="min-height:58px;margin-bottom:6px;">{asana['short_description']}</div>
+                        <div style="font-size:0.78rem;color:#68746D;min-height:36px;margin-bottom:8px;"><strong>Key Joints:</strong> {joints_str}</div>
+                        """
+                    )
+                    b1, b2 = st.columns(2)
+                    with b1:
+                        if st.button("View Reference", key=f"lib_ref_{aid}", width="stretch"):
+                            st.session_state["detail_asana_id"] = aid
+                    with b2:
+                        if st.button("Start Assessment", key=f"lib_start_{aid}", type="primary", width="stretch"):
+                            st.session_state["selected_asana_id"] = aid
+                            st.session_state["latest_bundle"] = None
+                            st.session_state["page"] = "Live Assessment"
+                            st.rerun()
+
+    detail_id = st.session_state.get("detail_asana_id")
+    if detail_id:
+        asana = library.get_asana(detail_id)
+        st.divider()
+        st.markdown(f"### Reference Demonstration — {asana['sanskrit_name']} ({asana['english_name']})")
+        d1, d2 = st.columns([1.15, 1.0], gap="large")
+        with d1:
+            _render_reference_video_panel(library, asana, key_scope="library_detail")
+        with d2:
+            mistakes = "".join(f"<li>{m}</li>" for m in asana.get("common_mistakes", []))
+            render_html(
+                f"""
+                <div class="ya-card">
+                    <div style="font-size:1.06rem;font-weight:700;color:#263D35;margin-bottom:8px;">Common Alignment Mistakes</div>
+                    <ul class="ya-body" style="margin:0;padding-left:18px;">{mistakes}</ul>
+                </div>
+                """
+            )
+
+
+def _format_joint_cards_html(bundle: Optional[FrameAssessmentBundle]) -> str:
+    if bundle is None:
+        return clean_html(
+            """
+            <div class="ya-card">
+                <div style="font-weight:700;color:#263D35;">Waiting for Pose Landmarks</div>
+                <div class="ya-muted" style="margin-top:4px;">Start the camera to measure joint angles, target deviations, and directional adjustments in real time.</div>
+            </div>
+            """
+        )
+
+    cards: List[str] = []
+    for comp in bundle.comparisons.values():
+        cur_s = format_angle(comp.current_angle)
+        dev_s = f"{comp.deviation_deg:.1f}°" if comp.deviation_deg is not None else "N/A"
+        badge_txt = {
+            "correct": "Correct",
+            "minor": "Minor Misalignment",
+            "significant": "Significant Misalignment",
+        }.get(comp.status, "Unable to Assess")
+        cards.append(
+            f"""
+            <div class="ya-joint-row">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <strong style="color:#263D35;font-size:0.92rem;">{comp.label}</strong>
+                    {status_badge_html(badge_txt)}
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;font-size:0.8rem;">
+                    <div><span style="color:#68746D;">Current</span><br/><strong>{cur_s}</strong></div>
+                    <div><span style="color:#68746D;">Target</span><br/><strong>{comp.target_angle:.0f}°</strong></div>
+                    <div><span style="color:#68746D;">Deviation</span><br/><strong>{dev_s}</strong></div>
+                    <div><span style="color:#68746D;">Status</span><br/><strong>{comp.direction_needed.replace('_', ' ').title()}</strong></div>
+                </div>
+                <div style="font-size:0.8rem;color:#4C5A52;margin-top:5px;">{comp.instruction}</div>
+            </div>
+            """
+        )
+    return clean_html("".join(cards))
+
+
+def _format_priority_box_html(bundle: Optional[FrameAssessmentBundle]) -> str:
+    if bundle is None:
+        return clean_html(
+            """
+            <div class="ya-coach-box">
+                <div style="font-size:0.75rem;letter-spacing:0.06em;color:#D9A66C;font-weight:700;">LIVE ALIGNMENT GUIDANCE</div>
+                <div style="font-size:1.1rem;font-weight:700;margin-top:4px;">Camera Ready</div>
+                <div style="font-size:0.9rem;opacity:0.88;margin-top:6px;">Start your camera and step fully into view to receive prioritized degree-based posture adjustments.</div>
+            </div>
+            """
+        )
+
+    ass = bundle.assessment
+    guid = bundle.guidance
+    score_str = f"{ass.overall_score:.0f} / 100" if ass.overall_score is not None else "Unable to Assess"
+    cov_pct = f"{ass.measurement_coverage * 100:.0f}%"
+    conf_pct = f"{ass.mean_confidence * 100:.0f}%"
+
+    metric_strip = ""
+    if guid.primary_joint_key:
+        metric_strip = f"""
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;background:rgba(255,255,255,0.1);padding:8px 10px;border-radius:10px;">
+            <div><div style="font-size:0.72rem;opacity:0.82;">CURRENT ANGLE</div><div style="font-size:1.1rem;font-weight:700;">{format_angle(guid.current_angle)}</div></div>
+            <div><div style="font-size:0.72rem;opacity:0.82;">TARGET ANGLE</div><div style="font-size:1.1rem;font-weight:700;">{format_angle(guid.target_angle)}</div></div>
+            <div><div style="font-size:0.72rem;opacity:0.82;">DEVIATION</div><div style="font-size:1.1rem;font-weight:700;">{f'{guid.deviation_deg:.1f}°' if guid.deviation_deg is not None else 'N/A'}</div></div>
+        </div>
+        """
+
+    return clean_html(
+        f"""
+        <div class="ya-coach-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                <div>
+                    <div style="font-size:0.74rem;letter-spacing:0.06em;color:#D9A66C;font-weight:700;">PRIORITY CORRECTION • {bundle.movement.phase.upper()}</div>
+                    <div style="font-size:1.15rem;font-weight:700;margin-top:2px;">{guid.primary_joint_label}</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:0.74rem;opacity:0.8;">ALIGNMENT SCORE</div>
+                    <div style="font-size:1.35rem;font-weight:700;">{score_str}</div>
+                </div>
+            </div>
+            {metric_strip}
+            <div style="font-size:0.98rem;line-height:1.45;margin-top:6px;">{guid.instruction}</div>
+            <div style="font-size:0.78rem;opacity:0.82;margin-top:6px;">
+                Status: {ass.classification} • Coverage: {cov_pct} ({ass.assessed_joint_count}/{ass.total_joint_count} joints) • Confidence: {conf_pct}
+            </div>
+        </div>
+        """
+    )
+
+
+def _status_badge_for_camera(status_label: str) -> str:
+    low = status_label.lower()
+    if "active" in low:
+        return status_badge_html("Correct: " + status_label).replace("Correct: ", "")
+    if "connecting" in low or "waiting" in low or "paused" in low:
+        return f'<span class="ya-badge badge-target">{status_label}</span>'
+    if "visible" in low or "confidence" in low:
+        return f'<span class="ya-badge badge-minor">{status_label}</span>'
+    return f'<span class="ya-badge badge-significant">{status_label}</span>'
+
+
+def _page_live_assessment(library: AsanaLibrary, history_mgr: AssessmentHistoryManager) -> None:
+    st.markdown("## Live AI Alignment Assessment")
+
+    top1, top2 = st.columns([1.6, 1.0])
+    with top1:
+        asana = _render_asana_selector(library, key_prefix="live")
+    asana_id = asana["id"]
+    with top2:
+        tolerance_mode = st.selectbox(
+            "Tolerance Mode",
+            options=["Gentle", "Standard", "Strict"],
+            index=1,
+            help="Gentle widens acceptable ranges (+45%) for limited flexibility; Strict tightens them (-30%).",
+        )
+
+    if "live_controller" not in st.session_state or st.session_state["live_controller"] is None:
+        st.session_state["live_controller"] = LiveAssessmentController(asana)
+    controller: LiveAssessmentController = st.session_state["live_controller"]
+
+    # Controls bar (Browser WebRTC only)
+    c1, c2, c3, c4, c5, c6 = st.columns(6)
+    with c1:
+        if st.button("Start Camera", type="primary", width="stretch"):
+            st.session_state["show_stop_summary"] = False
+            st.session_state["webrtc_desired_playing"] = True
+            st.session_state["webrtc_paused"] = False
+            st.session_state["webrtc_assessing"] = False
+    with c2:
+        if st.button("Start Assessment", width="stretch"):
+            st.session_state["show_stop_summary"] = False
+            st.session_state["webrtc_assessing"] = True
+            st.session_state["webrtc_paused"] = False
+            controller.capture_new_baseline()
+            st.session_state["webrtc_desired_playing"] = True
+    with c3:
+        if st.button("Pause", width="stretch"):
+            st.session_state["webrtc_paused"] = True
+    with c4:
+        if st.button("Resume", width="stretch"):
+            st.session_state["webrtc_paused"] = False
+    with c5:
+        if st.button("Stop", width="stretch"):
+            st.session_state["webrtc_desired_playing"] = False
+            st.session_state["stop_summary_data"] = controller.get_session_summary()
+            st.session_state["show_stop_summary"] = True
+    with c6:
+        if st.button("Restart", width="stretch"):
+            st.session_state["show_stop_summary"] = False
+            st.session_state["latest_bundle"] = None
+            st.session_state["latest_telemetry"] = None
+            st.session_state["webrtc_paused"] = False
+            st.session_state["webrtc_assessing"] = True
+            controller.reset_session()
+            st.session_state["webrtc_key_counter"] += 1
+            st.session_state["webrtc_desired_playing"] = True
+
+    ov1, ov2, ov3, ov4 = st.columns([1, 1, 1, 1.4])
+    with ov1:
+        show_target = st.checkbox("Target Alignment", value=True)
+    with ov2:
+        show_arcs = st.checkbox("Joint Angle Arcs", value=True)
+    with ov3:
+        show_arrows = st.checkbox("Directional Arrows", value=True)
+    with ov4:
+        mirror_cam = st.checkbox("Mirror Camera Feed", value=True)
+
+    controller.update_settings(
+        asana_config=asana,
+        paused=st.session_state["webrtc_paused"],
+        assessing=st.session_state["webrtc_assessing"],
+        show_target_overlay=show_target,
+        show_angle_arcs=show_arcs,
+        show_arrows=show_arrows,
+        mirror=mirror_cam,
+        tolerance_mode=tolerance_mode,
+    )
+
+    # Two Large Equal-Width Panels (Left = Target Only, Right = Live Camera + Overlay)
+    left_panel, right_panel = st.columns(2, gap="large")
+
+    with left_panel:
+        render_html(
+            '<div style="font-size:0.82rem;font-weight:700;letter-spacing:0.06em;color:#263D35;margin-bottom:6px;">TARGET POSE</div>'
+        )
+        target_bgr = VisualAlignmentOverlay().render_target_only_canvas(asana, width=640, height=500)
+        st.image(cv2.cvtColor(target_bgr, cv2.COLOR_BGR2RGB), width="stretch")
+
+        with st.expander(f"Pose Instructions & Key Joints — {asana['sanskrit_name']} ({asana['english_name']})"):
+            phases = asana["phases"]
+            joints_str = ", ".join(spec["label"] for spec in asana["joint_targets"].values())
+            st.markdown(
+                f"1. **Starting position:** {phases['starting_position']}\n"
+                f"2. **How to perform:** {phases['correct_execution']}\n"
+                f"3. **Final alignment:** {phases['final_holding_position']}\n\n"
+                f"**Key Joints:** {joints_str}"
+            )
+
+    with right_panel:
+        render_html(
+            '<div style="font-size:0.82rem;font-weight:700;letter-spacing:0.06em;color:#263D35;margin-bottom:6px;">LIVE CAMERA</div>'
+        )
+        st.markdown(
+            """
+<style>
+iframe[title="streamlit_webrtc.component.webrtc_streamer"] {
+    width: 100% !important;
+    height: 680px !important;
+    border: none !important;
+    border-radius: 16px;
+}
+div[data-testid="stCustomComponentV1"] { width: 100% !important; }
+</style>
+""",
+            unsafe_allow_html=True,
+        )
+        ctx = None
+        try:
+            ctx = webrtc_streamer(
+                key=f"yogaalign_webrtc_{st.session_state['webrtc_key_counter']}",
+                mode=WebRtcMode.SENDRECV,
+                rtc_configuration={},
+                media_stream_constraints={"video": {"width": {"ideal": 1280}, "height": {"ideal": 720}}, "audio": False},
+                desired_playing_state=st.session_state["webrtc_desired_playing"],
+                video_frame_callback=controller.process_av_frame,
+                async_processing=True,
+                media_toggle_controls=False,
+                translations={"start": "Start Live Camera", "stop": "Stop Camera", "select_device": "Camera"},
+                video_html_attrs={"style": {"width": "100%", "borderRadius": "16px"}, "autoPlay": True, "muted": True, "controls": False},
+            )
+        except AttributeError:
+            st.info("WebRTC session manager requires a live `streamlit run` server; launch via `streamlit run app.py`.")
+
+    is_webrtc_live = bool(ctx is not None and ctx.state.playing)
+
+    # Session Summary shown when user presses Stop
+    if st.session_state.get("show_stop_summary") and st.session_state.get("stop_summary_data"):
+        summ = st.session_state["stop_summary_data"]
+        render_html(
+            f"""
+            <div class="ya-card" style="border-left:5px solid #8FAF96;margin-top:0.75rem;">
+                <div style="font-size:1.08rem;font-weight:700;color:#263D35;margin-bottom:6px;">
+                    Session Summary — {summ['asana_name']}
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:8px;">
+                    <div><span class="ya-muted">Average Score</span><br/><strong>{f"{summ['avg_score']:.1f}/100" if summ['avg_score'] is not None else "N/A"}</strong></div>
+                    <div><span class="ya-muted">Total Time Held</span><br/><strong>{summ['total_time_held_s']:.1f} s</strong></div>
+                    <div><span class="ya-muted">Best Joint</span><br/><strong>{summ['best_joint']}</strong></div>
+                    <div><span class="ya-muted">Worst Joint</span><br/><strong>{summ['worst_joint']}</strong></div>
+                </div>
+                <div class="ya-body"><strong>Recommendation:</strong> {summ['recommendation']}</div>
+            </div>
+            """
+        )
+
+    # Live Metrics Panel (single source of truth from LiveAssessmentController)
+    @st.fragment(run_every=0.55 if is_webrtc_live else None)
+    def _render_live_readouts() -> None:
+        telemetry: Optional[LiveCameraTelemetry] = None
+        if ctx is not None:
+            telemetry = controller.get_telemetry(bool(ctx.state.playing))
+            if telemetry.bundle is not None:
+                st.session_state["latest_bundle"] = telemetry.bundle
+                st.session_state["coach_history_cache"] = telemetry.coach_history
+                st.session_state["live_duration_s"] = telemetry.duration_seconds
+            if telemetry.key_frames_rgb:
+                st.session_state["latest_key_frames"] = telemetry.key_frames_rgb
+            if telemetry.angle_timeline:
+                st.session_state["latest_timeline"] = telemetry.angle_timeline
+            st.session_state["latest_telemetry"] = telemetry
+            if telemetry.frames_received > 0:
+                st.session_state["recorded_sessions"] = [
+                    {
+                        "asana_id": asana_id,
+                        "total_frames": telemetry.frames_received,
+                        "detected_frames": telemetry.frames_detected,
+                        "effective_fps": telemetry.fps,
+                        "avg_total_ms": telemetry.avg_latency_ms,
+                        "duration_seconds": telemetry.duration_seconds,
+                        "feedback_stability": telemetry.feedback_stability,
+                        "classification": telemetry.bundle.assessment.classification if telemetry.bundle else None,
+                        "joint_summary": [],
+                    }
+                ]
+        else:
+            telemetry = st.session_state.get("latest_telemetry")
+
+        status_lbl = telemetry.status_label if telemetry else "Waiting for camera permission"
+        status_det = telemetry.status_detail if telemetry else "Click Start Camera (or Start Live Camera) and allow browser camera access."
+        fps_val = f"{telemetry.fps:.1f}" if telemetry and telemetry.is_receiving_frames else "0.0"
+        lat_val = f"{telemetry.avg_latency_ms:.0f} ms" if telemetry and telemetry.is_receiving_frames else "0 ms"
+        hold_s = telemetry.stable_hold_seconds if telemetry else 0.0
+        hold_target = 4.0
+        baseline = telemetry.baseline_angles if telemetry else {}
+
+        st.markdown("### Live Metrics & Alignment")
+        render_html(
+            f"""
+            <div class="ya-card" style="padding:0.85rem 1.05rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <div>{_status_badge_for_camera(status_lbl)} <span style="font-size:0.88rem;margin-left:6px;color:#26332C;">{status_det}</span></div>
+                    <div style="font-size:0.86rem;font-weight:700;color:#263D35;">{asana['sanskrit_name']} • {tolerance_mode} • {status_badge_html(asana.get('validation_status', 'provisional').replace('_', ' ').title())}</div>
+                </div>
+            </div>
+            """
+        )
+
+        bundle: Optional[FrameAssessmentBundle] = st.session_state.get("latest_bundle")
+        ass = bundle.assessment if bundle else None
+        vis_pct = f"{bundle.detection.overall_visibility * 100:.0f}%" if bundle and bundle.detection.detected else "0%"
+        conf_pct = f"{ass.mean_confidence * 100:.0f}%" if ass else "0%"
+        score_txt = f"{ass.overall_score:.0f}/100" if ass and ass.overall_score is not None else "N/A"
+
+        m1, m2, m3, m4, m5, m6 = st.columns(6)
+        m1.metric("Overall Alignment", score_txt)
+        m2.metric("Pose Confidence", conf_pct)
+        m3.metric("Landmark Visibility", vis_pct)
+        m4.metric("FPS", fps_val)
+        m5.metric("Latency", lat_val)
+        m6.metric("Hold Timer", f"{hold_s:.1f}s / {hold_target:.0f}s")
+
+        hold_pct = min(1.0, hold_s / hold_target)
+        st.progress(hold_pct, text=("Pose Held! Alignment stable." if hold_s >= hold_target else f"Hold Progress: {hold_s:.1f}s / {hold_target:.0f}s"))
+
+        if bundle is not None and bundle.guidance:
+            render_html(
+                f"""
+                <div class="ya-coach-box" style="padding:0.9rem 1.15rem;">
+                    <div style="font-size:0.75rem;color:#D9A66C;font-weight:700;letter-spacing:0.06em;">PRIORITY FEEDBACK</div>
+                    <div style="font-size:1.05rem;font-weight:600;margin-top:2px;">{bundle.guidance.instruction}</div>
+                </div>
+                """
+            )
+
+        col_j, col_c = st.columns([1.3, 1.0], gap="large")
+        with col_j:
+            st.markdown("#### Tracked Joint Angles")
+            if bundle is not None and bundle.detection.detected:
+                tbl_rows: List[Dict[str, Any]] = []
+                for jk, c in bundle.comparisons.items():
+                    base = baseline.get(jk)
+                    chg = f"{c.current_angle - base:+.1f}°" if (c.current_angle is not None and base is not None) else "—"
+                    tbl_rows.append(
+                        {
+                            "Joint": c.label,
+                            "Current": f"{c.current_angle:.1f}°" if c.current_angle is not None else "N/A",
+                            "Target": f"{c.target_angle:.0f}°",
+                            "Deviation": f"{c.deviation_deg:.1f}°" if c.deviation_deg is not None else "N/A",
+                            "From Start": chg,
+                            "Status": {
+                                "correct": "Correct",
+                                "minor": "Close",
+                                "significant": "Off",
+                            }.get(c.status, "Unable"),
+                        }
+                    )
+                std_labels = [
+                    ("right_shoulder", "Right Shoulder"),
+                    ("left_shoulder", "Left Shoulder"),
+                    ("right_elbow", "Right Elbow"),
+                    ("left_elbow", "Left Elbow"),
+                    ("right_wrist", "Right Wrist"),
+                    ("left_wrist", "Left Wrist"),
+                    ("right_hip", "Right Hip"),
+                    ("left_hip", "Left Hip"),
+                    ("right_knee", "Right Knee"),
+                    ("left_knee", "Left Knee"),
+                    ("right_ankle", "Right Ankle"),
+                    ("left_ankle", "Left Ankle"),
+                    ("torso_inclination", "Torso Inclination"),
+                    ("shoulder_level", "Shoulder Alignment"),
+                    ("hip_level", "Hip Alignment"),
+                ]
+                for sk, s_lbl in std_labels:
+                    m = bundle.standard_angles.get(sk)
+                    if m and m.reliable and m.angle_deg is not None:
+                        base = baseline.get(sk)
+                        chg = f"{m.angle_deg - base:+.1f}°" if base is not None else "—"
+                        tbl_rows.append(
+                            {
+                                "Joint": s_lbl,
+                                "Current": f"{m.angle_deg:.1f}°",
+                                "Target": "Tracked",
+                                "Deviation": "—",
+                                "From Start": chg,
+                                "Status": m.coordinate_basis,
+                            }
+                        )
+                st.dataframe(pd.DataFrame(tbl_rows), width="stretch", hide_index=True)
+            else:
+                st.info("Step back so your full body is in frame to populate live joint angles.")
+
+        with col_c:
+            st.markdown("#### Session Actions & Export")
+            b_save, b_pdf = st.columns(2)
+            with b_save:
+                if st.button("Save Assessment", key="save_live_btn", width="stretch"):
+                    if bundle is None:
+                        st.warning("No assessed frames yet.")
+                    else:
+                        corrs = [
+                            f"{c.label}: {c.deviation_deg:.0f}°"
+                            for c in bundle.comparisons.values()
+                            if c.status in ("minor", "significant") and c.deviation_deg is not None
+                        ]
+                        j_payload = [
+                            {
+                                "joint_key": c.joint_key,
+                                "label": c.label,
+                                "current_angle": round(c.current_angle, 1) if c.current_angle is not None else None,
+                                "target_angle": round(c.target_angle, 1),
+                                "min_acceptable": round(c.min_acceptable, 1),
+                                "max_acceptable": round(c.max_acceptable, 1),
+                                "deviation_deg": round(c.deviation_deg, 1) if c.deviation_deg is not None else None,
+                                "status": c.status,
+                                "instruction": c.instruction,
+                            }
+                            for c in bundle.comparisons.values()
+                        ]
+                        key_frames = dict(st.session_state.get("latest_key_frames") or {})
+                        if "latest" not in key_frames and bundle.annotated_frame_rgb is not None:
+                            key_frames["latest"] = bundle.annotated_frame_rgb
+                        sid = history_mgr.save_session_detail(
+                            record={
+                                "asana_id": asana_id,
+                                "asana_name": f"{asana['sanskrit_name']} ({asana['english_name']})",
+                                "source_type": "live_webcam",
+                                "duration_seconds": st.session_state.get("live_duration_s", 1.0),
+                                "overall_score": bundle.assessment.overall_score,
+                                "classification": bundle.assessment.classification,
+                                "measurement_coverage": bundle.assessment.measurement_coverage,
+                                "mean_confidence": bundle.assessment.mean_confidence,
+                                "validation_status": bundle.assessment.validation_status,
+                                "identified_corrections": "; ".join(corrs) or "Aligned within target range",
+                            },
+                            joints=j_payload,
+                            key_frames_rgb=key_frames,
+                            angle_timeline=st.session_state.get("latest_timeline") or [],
+                        )
+                        st.success(f"Saved session {sid}.")
+            with b_pdf:
+                if bundle is not None:
+                    j_rows = [
+                        {
+                            "label": c.label,
+                            "current_angle": c.current_angle,
+                            "target_angle": c.target_angle,
+                            "min_acceptable": c.min_acceptable,
+                            "max_acceptable": c.max_acceptable,
+                            "deviation_deg": c.deviation_deg,
+                            "status": c.status,
+                        }
+                        for c in bundle.comparisons.values()
+                    ]
+                    pdf_data = PDFReportGenerator().build_report_bytes(
+                        asana,
+                        {
+                            "date_utc": utc_iso_now(),
+                            "duration_seconds": st.session_state.get("live_duration_s", 1.0),
+                            "overall_score": bundle.assessment.overall_score,
+                            "classification": bundle.assessment.classification,
+                            "measurement_coverage": bundle.assessment.measurement_coverage,
+                            "mean_confidence": bundle.assessment.mean_confidence,
+                        },
+                        j_rows,
+                    )
+                    st.download_button(
+                        "Download PDF Report",
+                        data=pdf_data,
+                        file_name=f"yogaalign_{asana_id}_report.pdf",
+                        mime="application/pdf",
+                        width="stretch",
+                    )
+
+            render_html(
+                '<div class="ya-disclaimer" style="margin-top:0.75rem;">'
+                '<strong>Safety Note:</strong> Stop if you feel pain or dizziness. This tool does not replace professional medical advice.'
+                '</div>'
+            )
+
+    _render_live_readouts()
+
+    with st.expander(f"Pose Instructions & Reference Guide — {asana['sanskrit_name']} ({asana['english_name']})"):
+        _render_reference_video_panel(library, asana, key_scope="live_expander")
+
+
+def _page_alignment_analysis(library: AsanaLibrary, history_mgr: AssessmentHistoryManager) -> None:
+    st.markdown("## Video & Session Alignment Analysis")
+    st.caption("Compare previous and latest saved assessment sessions using real captured frames, joint angles, and progress timelines.")
+
+    sessions = history_mgr.list_detailed_sessions()
+    if not sessions:
+        st.info("No previous assessment sessions available. Complete a live assessment to start tracking your progress.")
+        bundle_live: Optional[FrameAssessmentBundle] = st.session_state.get("latest_bundle")
+        if bundle_live is not None:
+            st.markdown("#### Current Unsaved Live Session Preview")
+            ass = bundle_live.assessment
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Overall Alignment", f"{ass.overall_score:.0f}/100" if ass.overall_score is not None else "N/A")
+            c2.metric("Status", ass.classification)
+            c3.metric("Confidence", f"{ass.mean_confidence * 100:.0f}%")
+            if bundle_live.annotated_frame_rgb is not None:
+                st.image(bundle_live.annotated_frame_rgb, caption="Latest Captured Live Frame", width=520)
+        return
+
+    # Filter optionally by asana or view all sessions
+    asana_options = ["all"] + sorted({str(s["asana_id"]) for s in sessions})
+    f1, f2, f3 = st.columns([1.1, 1.2, 1.2])
+    with f1:
+        filter_asana = st.selectbox(
+            "Filter by Asana",
+            options=asana_options,
+            format_func=lambda x: "All Asanas" if x == "all" else library.get_asana(x)["sanskrit_name"],
+        )
+    filtered = [s for s in sessions if filter_asana == "all" or s["asana_id"] == filter_asana]
+    if not filtered:
+        st.info("No saved sessions for this asana yet. Complete a live assessment to start tracking your progress.")
+        return
+
+    session_labels = {
+        s["session_id"]: f"{s['session_id']} — {s['asana_name']} ({str(s['date_utc'])[:16]})"
+        for s in filtered
+    }
+    sids = [s["session_id"] for s in filtered]
+    with f2:
+        latest_sid = st.selectbox(
+            "Latest / Target Session",
+            options=sids,
+            index=len(sids) - 1,
+            format_func=lambda x: session_labels[x],
+        )
+    with f3:
+        prev_default = max(0, len(sids) - 2)
+        prev_sid = st.selectbox(
+            "Previous Comparison Session",
+            options=sids,
+            index=prev_default,
+            format_func=lambda x: session_labels[x],
+        )
+
+    latest_sess = next(s for s in filtered if s["session_id"] == latest_sid)
+    prev_sess = next(s for s in filtered if s["session_id"] == prev_sid)
+
+    # Top overview metrics
+    def _valid_num(v: Any) -> bool:
+        try:
+            return v is not None and bool(pd.notna(v)) and bool(np.isfinite(float(v)))
+        except Exception:
+            return False
+
+    m1, m2, m3, m4 = st.columns(4)
+    l_sc = latest_sess.get("overall_score")
+    p_sc = prev_sess.get("overall_score")
+    delta_sc = (
+        f"{float(l_sc) - float(p_sc):+.1f} vs {prev_sid}"
+        if _valid_num(l_sc) and _valid_num(p_sc) and latest_sid != prev_sid
+        else None
+    )
+    m1.metric("Overall Alignment", f"{float(l_sc):.1f}/100" if _valid_num(l_sc) else "Unable to Assess", delta=delta_sc)
+    m2.metric("Status", str(latest_sess.get("classification", "N/A")))
+    cov_v = latest_sess.get("measurement_coverage")
+    m3.metric("Measurement Coverage", f"{float(cov_v) * 100:.0f}%" if _valid_num(cov_v) else "N/A")
+    conf_v = latest_sess.get("mean_confidence")
+    m4.metric("Confidence", f"{float(conf_v) * 100:.0f}%" if _valid_num(conf_v) else "N/A")
+
+    # B. Session-Based Comparison Table
+    st.markdown(f"#### Session Comparison — {latest_sess.get('asana_name')}")
+    prev_joints = {j["label"]: j for j in prev_sess.get("joints", []) if j.get("label")}
+    latest_joints = {j["label"]: j for j in latest_sess.get("joints", []) if j.get("label")}
+    all_labels = list(dict.fromkeys(list(latest_joints.keys()) + list(prev_joints.keys())))
+
+    comp_rows: List[Dict[str, Any]] = []
+    for lbl in all_labels:
+        pj = prev_joints.get(lbl, {})
+        lj = latest_joints.get(lbl, {})
+        pa = pj.get("current_angle")
+        la = lj.get("current_angle")
+        tgt = lj.get("target_angle") or pj.get("target_angle")
+        change = round(float(la) - float(pa), 1) if (la is not None and pa is not None) else None
+        comp_rows.append(
+            {
+                "Measurement": lbl,
+                "Previous Session (°)": round(float(pa), 1) if pa is not None else None,
+                "Latest Session (°)": round(float(la), 1) if la is not None else None,
+                "Target (°)": round(float(tgt), 1) if tgt is not None else None,
+                "Change (°)": f"{change:+.1f}°" if change is not None else "—",
+                "Latest Status": str(lj.get("status", "assessed")).title(),
+            }
+        )
+    comp_rows.append(
+        {
+            "Measurement": "Overall Alignment Score",
+            "Previous Session (°)": round(float(p_sc), 1) if _valid_num(p_sc) else None,
+            "Latest Session (°)": round(float(l_sc), 1) if _valid_num(l_sc) else None,
+            "Target (°)": 100.0,
+            "Change (°)": f"{float(l_sc) - float(p_sc):+.1f}" if (_valid_num(l_sc) and _valid_num(p_sc)) else "—",
+            "Latest Status": str(latest_sess.get("classification", "")),
+        }
+    )
+    st.dataframe(pd.DataFrame(comp_rows), width="stretch", hide_index=True)
+
+    # C. Dynamic Visual Analysis — real captured session frames
+    st.markdown("#### Captured Frames from Recorded Sessions")
+    prev_frames = {k: Path(v) for k, v in (prev_sess.get("frames") or {}).items() if Path(v).exists()}
+    latest_frames = {k: Path(v) for k, v in (latest_sess.get("frames") or {}).items() if Path(v).exists()}
+
+    if prev_frames or latest_frames:
+        fc1, fc2 = st.columns(2, gap="large")
+        with fc1:
+            st.markdown(f"**Previous Session ({prev_sid})**")
+            if prev_frames:
+                for tag, fp in prev_frames.items():
+                    st.image(str(fp), caption=f"{prev_sid} — {tag.title()} Frame", width="stretch")
+            else:
+                st.caption("No frame snapshots stored for this session.")
+        with fc2:
+            st.markdown(f"**Latest Session ({latest_sid})**")
+            if latest_frames:
+                for tag, fp in latest_frames.items():
+                    st.image(str(fp), caption=f"{latest_sid} — {tag.title()} Frame", width="stretch")
+            else:
+                st.caption("No frame snapshots stored for this session.")
+    else:
+        st.caption("Complete a live assessment and click Save Assessment to store real captured frames for visual comparison.")
+
+    # Charts: Joint Comparison & Progress Timeline
+    ch1, ch2 = st.columns(2, gap="medium")
+    joint_plot_rows = [r for r in comp_rows if r["Measurement"] != "Overall Alignment Score" and r["Latest Session (°)"] is not None]
+    if joint_plot_rows:
+        with ch1:
+            fig, ax = plt.subplots(figsize=(6.4, 3.8), facecolor=PALETTE["background"])
+            ax.set_facecolor("#FFFFFF")
+            lbls = [r["Measurement"] for r in joint_plot_rows]
+            cur_v = [r["Latest Session (°)"] for r in joint_plot_rows]
+            prev_v = [r["Previous Session (°)"] if r["Previous Session (°)"] is not None else 0.0 for r in joint_plot_rows]
+            tgt_v = [r["Target (°)"] if r["Target (°)"] is not None else 0.0 for r in joint_plot_rows]
+            y = np.arange(len(lbls))
+            ax.barh(y - 0.24, tgt_v, height=0.22, color="#3B82C4", label="Target")
+            if latest_sid != prev_sid:
+                ax.barh(y, prev_v, height=0.22, color="#C9A66B", label=prev_sid)
+            ax.barh(y + 0.24, cur_v, height=0.22, color="#8FAF96", label=latest_sid)
+            ax.set_yticks(y)
+            ax.set_yticklabels(lbls, fontsize=8.5, color="#26332C")
+            ax.set_xlabel("Angle (°)")
+            ax.set_title("Session Joint-Angle Comparison", color="#263D35", fontweight="bold")
+            ax.legend(frameon=False)
+            ax.grid(axis="x", linestyle="--", alpha=0.35)
+            plt.tight_layout()
+            st.pyplot(fig)
+            plt.close(fig)
+
+    with ch2:
+        timeline = latest_sess.get("angle_timeline") or []
+        if len(timeline) >= 2:
+            tl_df = pd.DataFrame(timeline)
+            fig_t, ax_t = plt.subplots(figsize=(6.4, 3.8), facecolor=PALETTE["background"])
+            ax_t.set_facecolor("#FFFFFF")
+            if "overall_score" in tl_df.columns:
+                ax_t.plot(tl_df["time_s"], tl_df["overall_score"], marker="o", color="#263D35", linewidth=2, label="Score")
+                ax_t.set_ylim(0, 105)
+                ax_t.set_ylabel("Alignment Score")
+            ax_t.set_xlabel("Session Time (s)")
+            ax_t.set_title(f"Alignment Timeline ({latest_sid})", color="#263D35", fontweight="bold")
+            ax_t.grid(True, linestyle="--", alpha=0.35)
+            plt.tight_layout()
+            st.pyplot(fig_t)
+            plt.close(fig_t)
+        else:
+            df_valid = history_mgr.load_history().dropna(subset=["overall_score"])
+            if len(df_valid) >= 2:
+                fig_h, ax_h = plt.subplots(figsize=(6.4, 3.8), facecolor=PALETTE["background"])
+                ax_h.set_facecolor("#FFFFFF")
+                ax_h.plot(df_valid["session_id"], df_valid["overall_score"], marker="o", color="#263D35", linewidth=2)
+                ax_h.set_ylim(0, 105)
+                ax_h.set_ylabel("Score")
+                ax_h.set_title("Progress Across Saved Sessions", color="#263D35", fontweight="bold")
+                ax_h.grid(True, linestyle="--", alpha=0.35)
+                plt.tight_layout()
+                st.pyplot(fig_h)
+                plt.close(fig_h)
+
+    # Consistently misaligned joints across filtered sessions
+    misaligned_counts: Dict[str, int] = {}
+    for sess in filtered:
+        for j in sess.get("joints", []):
+            if j.get("status") in ("minor", "significant") and j.get("label"):
+                misaligned_counts[j["label"]] = misaligned_counts.get(j["label"], 0) + 1
+    if misaligned_counts:
+        top_mis = ", ".join(f"{k} ({v}x)" for k, v in sorted(misaligned_counts.items(), key=lambda x: -x[1])[:4])
+        render_html(
+            f'<div class="ya-card"><strong>Consistently Misaligned Joints:</strong> {top_mis}</div>'
+        )
+
+    # Exports
+    st.divider()
+    e1, e2 = st.columns(2)
+    with e1:
+        st.download_button(
+            "Export Session History (CSV)",
+            data=history_mgr.export_csv_bytes(),
+            file_name="yogaalign_assessment_history.csv",
+            mime="text/csv",
+            width="stretch",
+        )
+    with e2:
+        a_cfg = library.get_asana(str(latest_sess["asana_id"]))
+        pdf_bytes = PDFReportGenerator().build_report_bytes(a_cfg, latest_sess, latest_sess.get("joints", []))
+        st.download_button(
+            f"Download PDF Report ({latest_sid})",
+            data=pdf_bytes,
+            file_name=f"yogaalign_{latest_sid}.pdf",
+            mime="application/pdf",
+            width="stretch",
+        )
+
+
+def _page_ai_coach(library: AsanaLibrary) -> None:
+    st.markdown("## AI Yoga & Wellness Coach")
+    llm_info = get_llm_status()
+
+    h_left, h_right = st.columns([1.4, 1.0])
+    with h_left:
+        badge_cls = "badge-correct" if llm_info["configured"] else "badge-target"
+        status_txt = llm_info["label"] if llm_info["configured"] else "Offline Reference Mode"
+        render_html(
+            f'<span class="ya-badge {badge_cls}">{status_txt}</span> '
+            '<span class="ya-muted" style="margin-left:8px;">Ask about postures, mobility, nutrition, recovery, or your latest alignment.</span>'
+        )
+    with h_right:
+        b_clear, b_new = st.columns(2)
+        with b_clear:
+            if st.button("Clear Chat", width="stretch"):
+                st.session_state["chat_messages"] = []
+                st.rerun()
+        with b_new:
+            if st.button("New Conversation", type="primary", width="stretch"):
+                st.session_state["chat_messages"] = [
+                    {
+                        "role": "assistant",
+                        "content": "Started a new conversation. How can I help with your yoga alignment, mobility, or wellness routine today?",
+                        "provider": "Session Reset",
+                    }
+                ]
+                st.rerun()
+
+    ctx1, ctx2 = st.columns([1.4, 1.0])
+    with ctx1:
+        asana = _render_asana_selector(library, key_prefix="coach")
+    with ctx2:
+        use_live_ctx = st.checkbox("Include Latest & Previous Assessment Context", value=True)
+
+    st.markdown("**Suggested Questions**")
+    q_cols = st.columns(3, gap="small")
+    queued_prompt: Optional[str] = None
+    for idx, q in enumerate(SUGGESTED_QUESTIONS):
+        with q_cols[idx % 3]:
+            if st.button(q, key=f"sq_{idx}", width="stretch"):
+                queued_prompt = q
+
+    for msg in st.session_state["chat_messages"]:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+            if msg["role"] == "assistant" and msg.get("provider"):
+                st.caption(f"Source: {msg['provider']}")
+
+    user_input = st.chat_input("Ask about yoga postures, alignment mistakes, mobility, nutrition, or recovery...")
+    prompt = queued_prompt or user_input
+
+    if prompt:
+        st.session_state["chat_messages"].append({"role": "user", "content": prompt})
+        with st.chat_message("user"):
+            st.markdown(prompt)
+
+        chatbot = YogaCoachChatbot(library=library)
+        bundle = st.session_state.get("latest_bundle") if use_live_ctx else None
+
+        with st.chat_message("assistant"):
+            with st.spinner("Thinking..."):
+                reply = chatbot.ask(
+                    user_message=prompt,
+                    chat_history=st.session_state["chat_messages"][:-1],
+                    asana_config=asana,
+                    latest_bundle=bundle,
+                    include_context=use_live_ctx,
+                )
+            st.markdown(reply.text)
+            st.caption(f"Source: {reply.provider_label}")
+
+        st.session_state["chat_messages"].append(
+            {"role": "assistant", "content": reply.text, "provider": reply.provider_label}
+        )
+
+    if not llm_info["configured"]:
+        with st.expander("Admin: LLM API Configuration"):
+            st.caption(
+                "To connect a live LLM provider, set `OPENAI_API_KEY` or `GEMINI_API_KEY` in your shell environment "
+                "or `.streamlit/secrets.toml` and restart Streamlit."
+            )
+
+    render_html(
+        """
+        <div class="ya-disclaimer">
+            <strong>Medical &amp; Wellness Disclaimer:</strong> The AI Coach provides educational yoga, nutrition, and general wellness guidance only.
+            It cannot prescribe medications, adjust dosages, or diagnose medical conditions. Consult a qualified physician for medical decisions, injuries, or therapeutic diets.
+        </div>
+        """
+    )
+
+
+def _page_about(library: AsanaLibrary) -> None:
+    st.markdown("## About YOGAALIGN")
+    st.caption("Product overview, computer vision methodology, research validation, and system limitations.")
+
+    c1, c2 = st.columns(2, gap="large")
+    with c1:
+        render_html(
+            """
+            <div class="ya-card">
+                <div style="font-size:1.1rem;font-weight:700;color:#263D35;margin-bottom:6px;">What Is YOGAALIGN?</div>
+                <p class="ya-body">
+                    YOGAALIGN is an AI-powered yoga alignment assessment platform that evaluates body posture in real time via webcam,
+                    compares joint angles against expert-configurable references, and delivers visual and degree-based corrective guidance.
+                </p>
+                <div style="font-size:1.05rem;font-weight:700;color:#263D35;margin:10px 0 4px 0;">Problem Statement &amp; Core Innovation</div>
+                <p class="ya-muted" style="margin:0;">
+                    Remote yoga practitioners often lack immediate posture correction. Rather than simply classifying a pose name,
+                    YOGAALIGN measures continuous movement across 33 landmarks to explain which joint is misaligned, by how many degrees, and in which direction to adjust.
+                </p>
+            </div>
+            <div class="ya-card">
+                <div style="font-size:1.08rem;font-weight:700;color:#263D35;margin-bottom:6px;">How the System Works &amp; Technology Stack</div>
+                <ul class="ya-body" style="margin:0;padding-left:18px;">
+                    <li><strong>Streaming:</strong> Persistent WebRTC (<code>streamlit-webrtc</code>) &amp; OpenCV capture.</li>
+                    <li><strong>Pose Estimation:</strong> MediaPipe Pose Landmarker (33 image + 3D world landmarks on CPU).</li>
+                    <li><strong>Biomechanics:</strong> Vector trigonometry (NumPy) + temporal EMA/median filtering (SciPy).</li>
+                    <li><strong>Visual &amp; Report Stack:</strong> OpenCV overlays, Matplotlib charts, ReportLab PDFs &amp; LLM Coach.</li>
+                </ul>
+            </div>
+            """
+        )
+    with c2:
+        asanas_list = "".join(
+            f"<li><strong>{a['sanskrit_name']}</strong> ({a['english_name']}) — {a['camera']['preferred_view'].title()} view</li>"
+            for a in library.list_asanas()
+        )
+        render_html(
+            f"""
+            <div class="ya-card">
+                <div style="font-size:1.08rem;font-weight:700;color:#263D35;margin-bottom:6px;">Eight Supported Asanas</div>
+                <ul class="ya-body" style="margin:0;padding-left:18px;">{asanas_list}</ul>
+            </div>
+            <div class="ya-card">
+                <div style="font-size:1.08rem;font-weight:700;color:#263D35;margin-bottom:6px;">Expert Reference Methodology, Limitations &amp; Future Scope</div>
+                <p class="ya-muted" style="margin-bottom:6px;">
+                    Initial reference ranges are labeled <strong>Provisional</strong> until reviewed and validated by a qualified yoga educator.
+                    A single RGB camera cannot measure every 3D axial rotation reliably; obscured joints are marked <em>Unable to Assess</em> rather than penalized.
+                </p>
+                <p class="ya-muted" style="margin:0;">
+                    Future scope includes multi-educator consensus datasets, dual-camera 3D tracking, and mobility-adaptive posture targets.
+                </p>
+            </div>
+            """
+        )
+
+    # Genuine technical performance metrics (moved from top nav into About)
+    st.markdown("### Recorded Technical & Research Metrics")
+    evaluator = ResearchEvaluator()
+    metrics = evaluator.evaluate(st.session_state.get("recorded_sessions", []))
+    r1, r2, r3, r4 = st.columns(4)
+    r1.metric("Pose Detection Rate", f"{metrics.pose_detection_success_rate * 100:.1f}%" if metrics.pose_detection_success_rate is not None else "No session data")
+    r2.metric("CPU Throughput", f"{metrics.avg_fps:.1f} FPS" if metrics.avg_fps is not None else "No session data")
+    r3.metric("Frame Latency", f"{metrics.avg_latency_ms:.1f} ms" if metrics.avg_latency_ms is not None else "No session data")
+    r4.metric("Expert MAE", f"{metrics.mean_absolute_error_deg:.2f}°" if metrics.mean_absolute_error_deg is not None else "Awaiting expert data")
+    if not metrics.has_expert_annotations:
+        st.caption("Research status: Awaiting expert validation data in data/expert_annotations/.")
+
+    with st.expander("Expert Reference Configuration Editor (For Yoga Educators)"):
+        ed_asana = _render_asana_selector(library, key_prefix="about_ed")
+        ed_id = ed_asana["id"]
+        with st.form("about_expert_form"):
+            updates: Dict[str, Dict[str, float]] = {}
+            for j_key, spec in ed_asana["joint_targets"].items():
+                st.markdown(f"**{spec['label']}**")
+                c1, c2, c3, c4, c5 = st.columns(5)
+                updates[j_key] = {
+                    "target_angle": c1.number_input("Target °", value=float(spec["target_angle"]), key=f"ab_t_{ed_id}_{j_key}"),
+                    "min_acceptable": c2.number_input("Min Acc °", value=float(spec["min_acceptable"]), key=f"ab_mn_{ed_id}_{j_key}"),
+                    "max_acceptable": c3.number_input("Max Acc °", value=float(spec["max_acceptable"]), key=f"ab_mx_{ed_id}_{j_key}"),
+                    "safe_min": c4.number_input("Safe Min °", value=float(spec["safe_min"]), key=f"ab_smn_{ed_id}_{j_key}"),
+                    "safe_max": c5.number_input("Safe Max °", value=float(spec["safe_max"]), key=f"ab_smx_{ed_id}_{j_key}"),
+                }
+            statuses = ["provisional", "expert_reviewed", "expert_validated"]
+            st_idx = statuses.index(ed_asana.get("validation_status", "provisional"))
+            val_status = st.selectbox("Validation Status", statuses, index=st_idx)
+            reviewer = st.text_input("Educator Name", value=ed_asana.get("expert_reviewer") or "")
+            notes = st.text_area("Educator Notes", value=ed_asana.get("expert_notes") or "")
+            if st.form_submit_button("Save Expert Configuration", type="primary"):
+                library.update_expert_configuration(ed_id, updates, val_status, reviewer, notes)
+                st.success("Expert reference database updated.")
+                st.rerun()
+
+
+def main() -> None:
+    _init_state()
+    inject_custom_css()
+    library = AsanaLibrary()
+    history_mgr = AssessmentHistoryManager()
+
+    page = _render_top_navigation(library)
+
+    if page == "Home":
+        _page_home(library)
+    elif page == "Asana Library":
+        _page_asana_library(library)
+    elif page == "Live Assessment":
+        _page_live_assessment(library, history_mgr)
+    elif page == "Video Analysis":
+        _page_alignment_analysis(library, history_mgr)
+    elif page == "AI Coach":
+        _page_ai_coach(library)
+    elif page == "About":
+        _page_about(library)
+
+
+if __name__ == "__main__":
+    main()

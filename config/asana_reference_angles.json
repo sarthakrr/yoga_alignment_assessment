@@ -1,0 +1,1321 @@
+{
+  "metadata": {
+    "schema_version": "1.0.0",
+    "default_validation_status": "provisional",
+    "disclaimer": "All initial reference angle ranges are PROVISIONAL biomechanical baselines pending formal review and validation by a qualified yoga educator. They are not medical or clinical standards."
+  },
+  "asanas": {
+    "tadasana": {
+      "id": "tadasana",
+      "sanskrit_name": "Tadasana",
+      "english_name": "Mountain Pose",
+      "difficulty": "Beginner",
+      "category": "Standing Foundation",
+      "short_description": "Foundational upright standing posture cultivating axial elongation, symmetrical weight distribution, and neutral spinal alignment.",
+      "validation_status": "provisional",
+      "expert_reviewer": null,
+      "last_reviewed": null,
+      "expert_notes": "Provisional upright anatomical neutral ranges. Verify scapular relaxation and pelvic neutrality with yoga educator.",
+      "reference_video": "assets/reference_videos/tadasana.mp4",
+      "camera": {
+        "preferred_view": "front",
+        "supported_views": [
+          "front",
+          "side"
+        ],
+        "recommended_height": "hip",
+        "distance_guidance": "Stand 2.2 to 3.0 meters from the camera so crown of head to feet are visible with margin.",
+        "min_visibility": 0.55
+      },
+      "phases": {
+        "starting_position": "Stand upright with feet hip-width apart or big toes touching, heels slightly apart, arms resting naturally by your sides.",
+        "correct_execution": "Engage quadriceps gently without locking knees, draw lower ribs toward pelvis to avoid lumbar hyperextension, broaden collarbones, and lengthen crown toward the ceiling.",
+        "final_holding_position": "Balanced vertical stack of ears, shoulders, hips, knees, and ankles with steady nasal breathing."
+      },
+      "relevant_landmarks": [
+        "nose",
+        "left_ear",
+        "right_ear",
+        "left_shoulder",
+        "right_shoulder",
+        "left_elbow",
+        "right_elbow",
+        "left_wrist",
+        "right_wrist",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee",
+        "left_ankle",
+        "right_ankle",
+        "left_heel",
+        "right_heel",
+        "left_foot_index",
+        "right_foot_index"
+      ],
+      "joint_targets": {
+        "left_knee": {
+          "label": "Left Knee Extension",
+          "landmarks": [
+            "left_hip",
+            "left_knee",
+            "left_ankle"
+          ],
+          "measurement_type": "3d_world_angle",
+          "target_angle": 176.0,
+          "min_acceptable": 168.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 8.0,
+          "safe_min": 155.0,
+          "safe_max": 180.0,
+          "weight": 0.16,
+          "priority": 2,
+          "increase_instruction": "Gently straighten your left knee without locking the joint.",
+          "decrease_instruction": "Soften any hyperextension in your left knee slightly.",
+          "arrow_on_increase": "straighten_leg",
+          "arrow_on_decrease": "soften_knee"
+        },
+        "right_knee": {
+          "label": "Right Knee Extension",
+          "landmarks": [
+            "right_hip",
+            "right_knee",
+            "right_ankle"
+          ],
+          "measurement_type": "3d_world_angle",
+          "target_angle": 176.0,
+          "min_acceptable": 168.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 8.0,
+          "safe_min": 155.0,
+          "safe_max": 180.0,
+          "weight": 0.16,
+          "priority": 2,
+          "increase_instruction": "Gently straighten your right knee without locking the joint.",
+          "decrease_instruction": "Soften any hyperextension in your right knee slightly.",
+          "arrow_on_increase": "straighten_leg",
+          "arrow_on_decrease": "soften_knee"
+        },
+        "left_hip": {
+          "label": "Left Hip Alignment",
+          "landmarks": [
+            "left_shoulder",
+            "left_hip",
+            "left_knee"
+          ],
+          "measurement_type": "3d_world_angle",
+          "target_angle": 175.0,
+          "min_acceptable": 166.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 8.0,
+          "safe_min": 155.0,
+          "safe_max": 180.0,
+          "weight": 0.14,
+          "priority": 1,
+          "increase_instruction": "Bring your pelvis to neutral and lengthen upward through your left hip.",
+          "decrease_instruction": "Avoid pushing your hips excessively forward; stack ribs over pelvis.",
+          "arrow_on_increase": "align_vertical",
+          "arrow_on_decrease": "align_vertical"
+        },
+        "right_hip": {
+          "label": "Right Hip Alignment",
+          "landmarks": [
+            "right_shoulder",
+            "right_hip",
+            "right_knee"
+          ],
+          "measurement_type": "3d_world_angle",
+          "target_angle": 175.0,
+          "min_acceptable": 166.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 8.0,
+          "safe_min": 155.0,
+          "safe_max": 180.0,
+          "weight": 0.14,
+          "priority": 1,
+          "increase_instruction": "Bring your pelvis to neutral and lengthen upward through your right hip.",
+          "decrease_instruction": "Avoid pushing your hips excessively forward; stack ribs over pelvis.",
+          "arrow_on_increase": "align_vertical",
+          "arrow_on_decrease": "align_vertical"
+        },
+        "left_shoulder": {
+          "label": "Left Arm Hang",
+          "landmarks": [
+            "left_hip",
+            "left_shoulder",
+            "left_elbow"
+          ],
+          "measurement_type": "3d_world_angle",
+          "target_angle": 14.0,
+          "min_acceptable": 4.0,
+          "max_acceptable": 26.0,
+          "minor_tolerance": 10.0,
+          "safe_min": 0.0,
+          "safe_max": 40.0,
+          "weight": 0.1,
+          "priority": 4,
+          "increase_instruction": "Create a small, natural space between your left arm and torso.",
+          "decrease_instruction": "Relax your left arm closer alongside your body with shoulders down.",
+          "arrow_on_increase": "arm_out",
+          "arrow_on_decrease": "arm_in"
+        },
+        "right_shoulder": {
+          "label": "Right Arm Hang",
+          "landmarks": [
+            "right_hip",
+            "right_shoulder",
+            "right_elbow"
+          ],
+          "measurement_type": "3d_world_angle",
+          "target_angle": 14.0,
+          "min_acceptable": 4.0,
+          "max_acceptable": 26.0,
+          "minor_tolerance": 10.0,
+          "safe_min": 0.0,
+          "safe_max": 40.0,
+          "weight": 0.1,
+          "priority": 4,
+          "increase_instruction": "Create a small, natural space between your right arm and torso.",
+          "decrease_instruction": "Relax your right arm closer alongside your body with shoulders down.",
+          "arrow_on_increase": "arm_out",
+          "arrow_on_decrease": "arm_in"
+        },
+        "torso_lateral_tilt": {
+          "label": "Torso Lateral Balance",
+          "landmarks": [
+            "mid_hip",
+            "mid_shoulder"
+          ],
+          "measurement_type": "torso_lateral_tilt",
+          "target_angle": 0.0,
+          "min_acceptable": -4.0,
+          "max_acceptable": 4.0,
+          "minor_tolerance": 5.0,
+          "safe_min": -10.0,
+          "safe_max": 10.0,
+          "weight": 0.1,
+          "priority": 1,
+          "increase_instruction": "Shift your upper torso gently toward center to balance left-right alignment.",
+          "decrease_instruction": "Shift your upper torso gently toward center to balance left-right alignment.",
+          "arrow_on_increase": "tilt_right",
+          "arrow_on_decrease": "tilt_left"
+        },
+        "shoulder_level": {
+          "label": "Shoulder Level Symmetry",
+          "landmarks": [
+            "left_shoulder",
+            "right_shoulder"
+          ],
+          "measurement_type": "horizontal_level",
+          "target_angle": 0.0,
+          "min_acceptable": -4.0,
+          "max_acceptable": 4.0,
+          "minor_tolerance": 5.0,
+          "safe_min": -10.0,
+          "safe_max": 10.0,
+          "weight": 0.1,
+          "priority": 3,
+          "increase_instruction": "Level your shoulders by softening the elevated shoulder down.",
+          "decrease_instruction": "Level your shoulders by softening the elevated shoulder down.",
+          "arrow_on_increase": "level_shoulders",
+          "arrow_on_decrease": "level_shoulders"
+        }
+      },
+      "common_mistakes": [
+        "Hyperextending knees backward",
+        "Uneven weight shifting to one hip",
+        "Shrugging shoulders toward ears",
+        "Anterior pelvic tilt / lumbar overarching"
+      ],
+      "visual_lines": [
+        "shoulder_line",
+        "hip_line",
+        "torso_plumb_line",
+        "leg_lines"
+      ]
+    },
+    "vrikshasana": {
+      "id": "vrikshasana",
+      "sanskrit_name": "Vrikshasana",
+      "english_name": "Tree Pose",
+      "difficulty": "Beginner–Intermediate",
+      "category": "Standing Balance",
+      "short_description": "Single-leg standing balance posture strengthening ankle stability, hip external rotation, and core-pelvic control.",
+      "validation_status": "provisional",
+      "expert_reviewer": null,
+      "last_reviewed": "2026-12-06T07:24:54+00:00",
+      "expert_notes": "Supports either left or right leg raised; foot may rest on inner calf or inner thigh (never directly on the knee joint). Arms may be overhead or in Anjali Mudra.",
+      "reference_video": "assets/reference_videos/vrikshasana.mp4",
+      "camera": {
+        "preferred_view": "front",
+        "supported_views": [
+          "front"
+        ],
+        "recommended_height": "hip",
+        "distance_guidance": "Face the camera straight on at 2.4–3.0 m so raised arms and standing foot fit fully in frame.",
+        "min_visibility": 0.55
+      },
+      "phases": {
+        "starting_position": "Begin in Tadasana with steady gaze (drishti) on a fixed point ahead.",
+        "correct_execution": "Shift weight smoothly onto the standing leg, bend the opposite knee outward, and place the sole of the foot against the inner calf or inner thigh (avoiding the knee joint). Bring palms together or reach overhead.",
+        "final_holding_position": "Standing leg tall and stable, pelvis level, raised knee opened outward, torso upright."
+      },
+      "relevant_landmarks": [
+        "nose",
+        "left_shoulder",
+        "right_shoulder",
+        "left_elbow",
+        "right_elbow",
+        "left_wrist",
+        "right_wrist",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee",
+        "left_ankle",
+        "right_ankle",
+        "left_foot_index",
+        "right_foot_index"
+      ],
+      "bilateral_role_detection": "standing_vs_raised_leg",
+      "joint_targets": {
+        "standing_knee": {
+          "label": "Standing Knee Extension",
+          "landmarks": [
+            "standing_hip",
+            "standing_knee",
+            "standing_ankle"
+          ],
+          "measurement_type": "3d_world_angle",
+          "target_angle": 175.0,
+          "min_acceptable": 165.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 8.0,
+          "safe_min": 150.0,
+          "safe_max": 180.0,
+          "weight": 0.22,
+          "priority": 1,
+          "increase_instruction": "Gradually lengthen and straighten your standing leg without locking the knee.",
+          "decrease_instruction": "Soften your standing knee slightly to avoid hyperextension.",
+          "arrow_on_increase": "straighten_leg",
+          "arrow_on_decrease": "soften_knee"
+        },
+        "raised_knee": {
+          "label": "Raised Knee Flexion",
+          "landmarks": [
+            "raised_hip",
+            "raised_knee",
+            "raised_ankle"
+          ],
+          "measurement_type": "3d_world_angle",
+          "target_angle": 55.0,
+          "min_acceptable": 35.0,
+          "max_acceptable": 85.0,
+          "minor_tolerance": 15.0,
+          "safe_min": 25.0,
+          "safe_max": 110.0,
+          "weight": 0.22,
+          "priority": 2,
+          "increase_instruction": "Lower your raised foot slightly toward the inner calf if hip tightness restricts higher placement.",
+          "decrease_instruction": "Gradually bend your raised knee more so the foot rests cleanly on the inner calf or upper thigh (never on the knee).",
+          "arrow_on_increase": "extend_knee",
+          "arrow_on_decrease": "bend_knee"
+        },
+        "raised_hip_abduction": {
+          "label": "Raised Hip Opening",
+          "landmarks": [
+            "standing_hip",
+            "raised_hip",
+            "raised_knee"
+          ],
+          "measurement_type": "2d_frontal_angle",
+          "target_angle": 125.0,
+          "min_acceptable": 108.0,
+          "max_acceptable": 145.0,
+          "minor_tolerance": 12.0,
+          "safe_min": 95.0,
+          "safe_max": 155.0,
+          "weight": 0.18,
+          "priority": 2,
+          "increase_instruction": "Gently open your raised knee outward within your comfortable hip mobility.",
+          "decrease_instruction": "Bring your raised knee slightly inward to keep your pelvis facing forward.",
+          "arrow_on_increase": "open_knee_out",
+          "arrow_on_decrease": "bring_knee_in"
+        },
+        "torso_lateral_tilt": {
+          "label": "Torso Vertical Balance",
+          "landmarks": [
+            "mid_hip",
+            "mid_shoulder"
+          ],
+          "measurement_type": "torso_lateral_tilt",
+          "target_angle": 0.0,
+          "min_acceptable": -6.0,
+          "max_acceptable": 6.0,
+          "minor_tolerance": 6.0,
+          "safe_min": -12.0,
+          "safe_max": 12.0,
+          "weight": 0.2,
+          "priority": 1,
+          "increase_instruction": "Center your torso directly over your standing hip and ankle.",
+          "decrease_instruction": "Center your torso directly over your standing hip and ankle.",
+          "arrow_on_increase": "tilt_right",
+          "arrow_on_decrease": "tilt_left"
+        },
+        "hip_level": {
+          "label": "Pelvic Levelness",
+          "landmarks": [
+            "left_hip",
+            "right_hip"
+          ],
+          "measurement_type": "horizontal_level",
+          "target_angle": 0.0,
+          "min_acceptable": -6.0,
+          "max_acceptable": 6.0,
+          "minor_tolerance": 6.0,
+          "safe_min": -12.0,
+          "safe_max": 12.0,
+          "weight": 0.18,
+          "priority": 1,
+          "increase_instruction": "Avoid hip hiking or dropping; draw your standing hip firmly inward toward midline.",
+          "decrease_instruction": "Avoid hip hiking or dropping; draw your standing hip firmly inward toward midline.",
+          "arrow_on_increase": "level_hips",
+          "arrow_on_decrease": "level_hips"
+        }
+      },
+      "common_mistakes": [
+        "Pressing raised foot directly against the standing knee joint",
+        "Popping the standing hip out to the side",
+        "Leaning torso away from the raised leg",
+        "Turning pelvis sideways instead of keeping hip points forward"
+      ],
+      "visual_lines": [
+        "hip_line",
+        "shoulder_line",
+        "torso_plumb_line",
+        "standing_leg_line",
+        "raised_leg_triangle"
+      ]
+    },
+    "trikonasana": {
+      "id": "trikonasana",
+      "sanskrit_name": "Trikonasana",
+      "english_name": "Triangle Pose",
+      "difficulty": "Intermediate",
+      "category": "Standing Lateral Extension",
+      "short_description": "Wide-stance lateral flexion and hamstring lengthening posture emphasizing two straight legs and stacked shoulders.",
+      "validation_status": "provisional",
+      "expert_reviewer": null,
+      "last_reviewed": null,
+      "expert_notes": "Automatically detects left-side or right-side lead. Top arm extends vertically; lower hand rests comfortably on shin, ankle, or block without collapsing the torso forward.",
+      "reference_video": "assets/reference_videos/trikonasana.mp4",
+      "camera": {
+        "preferred_view": "front",
+        "supported_views": [
+          "front"
+        ],
+        "recommended_height": "hip",
+        "distance_guidance": "Face the camera in a wide stance at 2.5–3.2 m so both feet and overhead hand remain inside the frame.",
+        "min_visibility": 0.55
+      },
+      "phases": {
+        "starting_position": "Stand with feet wide apart (approx. leg-length width), front foot turned out 90 degrees and back foot slightly turned in.",
+        "correct_execution": "Extend both arms to shoulder height, hinge at the front hip crease lengthening both sides of the waist, lower the front hand to shin or block, and reach the top arm straight upward.",
+        "final_holding_position": "Both knees extended, spine lengthened laterally in one plane, arms forming a near-vertical line."
+      },
+      "relevant_landmarks": [
+        "left_shoulder",
+        "right_shoulder",
+        "left_elbow",
+        "right_elbow",
+        "left_wrist",
+        "right_wrist",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee",
+        "left_ankle",
+        "right_ankle"
+      ],
+      "bilateral_role_detection": "front_vs_back_leg",
+      "joint_targets": {
+        "front_knee": {
+          "label": "Front Knee Extension",
+          "landmarks": [
+            "front_hip",
+            "front_knee",
+            "front_ankle"
+          ],
+          "measurement_type": "3d_world_angle",
+          "target_angle": 175.0,
+          "min_acceptable": 165.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 10.0,
+          "safe_min": 150.0,
+          "safe_max": 180.0,
+          "weight": 0.2,
+          "priority": 1,
+          "increase_instruction": "Gradually lengthen your front knee; place your hand higher on the shin if hamstrings feel tight.",
+          "decrease_instruction": "Avoid locking your front knee forcefully; keep a micro-engagement in the quadriceps.",
+          "arrow_on_increase": "straighten_leg",
+          "arrow_on_decrease": "soften_knee"
+        },
+        "back_knee": {
+          "label": "Back Knee Extension",
+          "landmarks": [
+            "back_hip",
+            "back_knee",
+            "back_ankle"
+          ],
+          "measurement_type": "3d_world_angle",
+          "target_angle": 175.0,
+          "min_acceptable": 165.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 10.0,
+          "safe_min": 150.0,
+          "safe_max": 180.0,
+          "weight": 0.16,
+          "priority": 3,
+          "increase_instruction": "Press firmly into your back heel and lengthen the back knee.",
+          "decrease_instruction": "Soften any hyperextension in the back knee.",
+          "arrow_on_increase": "straighten_leg",
+          "arrow_on_decrease": "soften_knee"
+        },
+        "front_hip_hinge": {
+          "label": "Front Hip Lateral Hinge",
+          "landmarks": [
+            "mid_shoulder",
+            "front_hip",
+            "front_knee"
+          ],
+          "measurement_type": "2d_frontal_angle",
+          "target_angle": 85.0,
+          "min_acceptable": 65.0,
+          "max_acceptable": 108.0,
+          "minor_tolerance": 14.0,
+          "safe_min": 55.0,
+          "safe_max": 125.0,
+          "weight": 0.22,
+          "priority": 1,
+          "increase_instruction": "Lift your torso slightly higher (hand higher on shin) to lengthen the underside of your waist.",
+          "decrease_instruction": "Hinge smoothly deeper from your front hip crease while keeping your chest open.",
+          "arrow_on_increase": "torso_up",
+          "arrow_on_decrease": "hinge_deeper"
+        },
+        "top_elbow": {
+          "label": "Top Arm Extension",
+          "landmarks": [
+            "top_shoulder",
+            "top_elbow",
+            "top_wrist"
+          ],
+          "measurement_type": "3d_world_angle",
+          "target_angle": 174.0,
+          "min_acceptable": 160.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 12.0,
+          "safe_min": 145.0,
+          "safe_max": 180.0,
+          "weight": 0.14,
+          "priority": 4,
+          "increase_instruction": "Extend your top arm actively straight toward the ceiling.",
+          "decrease_instruction": "Relax the top shoulder slightly away from the ear.",
+          "arrow_on_increase": "extend_arm",
+          "arrow_on_decrease": "relax_shoulder"
+        },
+        "bottom_elbow": {
+          "label": "Bottom Arm Extension",
+          "landmarks": [
+            "bottom_shoulder",
+            "bottom_elbow",
+            "bottom_wrist"
+          ],
+          "measurement_type": "3d_world_angle",
+          "target_angle": 172.0,
+          "min_acceptable": 158.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 12.0,
+          "safe_min": 140.0,
+          "safe_max": 180.0,
+          "weight": 0.12,
+          "priority": 4,
+          "increase_instruction": "Keep your bottom arm long and lightly resting on your shin or block rather than collapsing.",
+          "decrease_instruction": "Maintain a soft, non-locked elbow on the support arm.",
+          "arrow_on_increase": "extend_arm",
+          "arrow_on_decrease": "soften_elbow"
+        },
+        "arm_line_alignment": {
+          "label": "Shoulder-Arm Vertical Alignment",
+          "landmarks": [
+            "top_wrist",
+            "mid_shoulder",
+            "bottom_wrist"
+          ],
+          "measurement_type": "2d_frontal_angle",
+          "target_angle": 174.0,
+          "min_acceptable": 158.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 12.0,
+          "safe_min": 140.0,
+          "safe_max": 180.0,
+          "weight": 0.16,
+          "priority": 2,
+          "increase_instruction": "Align your top and bottom arms into one continuous line stacked over the shoulders.",
+          "decrease_instruction": "Keep your top arm stacked vertically over your shoulder rather than pulling back.",
+          "arrow_on_increase": "stack_arms",
+          "arrow_on_decrease": "stack_arms"
+        }
+      },
+      "common_mistakes": [
+        "Collapsing torso forward to reach the floor",
+        "Rounding the lower side of the waist",
+        "Bending the front knee to touch the ankle",
+        "Letting the top arm drift behind the shoulder line"
+      ],
+      "visual_lines": [
+        "arm_span_line",
+        "torso_line",
+        "front_leg_line",
+        "back_leg_line"
+      ]
+    },
+    "virabhadrasana_ii": {
+      "id": "virabhadrasana_ii",
+      "sanskrit_name": "Virabhadrasana II",
+      "english_name": "Warrior II",
+      "difficulty": "Beginner–Intermediate",
+      "category": "Standing Strength",
+      "short_description": "Grounded wide-legged stance building lower-body strength, hip opening, and upright torso balance with extended arms.",
+      "validation_status": "provisional",
+      "expert_reviewer": null,
+      "last_reviewed": null,
+      "expert_notes": "Front knee targets approximately 90–105 degrees flexion stacked safely over or behind the ankle (never collapsing inward or sharply past toes). Supports left or right lead.",
+      "reference_video": "assets/reference_videos/virabhadrasana_ii.mp4",
+      "camera": {
+        "preferred_view": "front",
+        "supported_views": [
+          "front"
+        ],
+        "recommended_height": "hip",
+        "distance_guidance": "Face the camera in a wide stance at 2.6–3.4 m so outstretched fingertips and both feet fit in frame.",
+        "min_visibility": 0.55
+      },
+      "phases": {
+        "starting_position": "Take a wide stance with arms extended at shoulder height, front foot turned out 90 degrees, back foot grounded.",
+        "correct_execution": "Bend the front knee smoothly until the shin approaches vertical while keeping the back leg strong and torso centered vertically over the pelvis.",
+        "final_holding_position": "Front knee bent near 90–100°, back leg straight, arms parallel to the floor, shoulders relaxed away from ears."
+      },
+      "relevant_landmarks": [
+        "nose",
+        "left_shoulder",
+        "right_shoulder",
+        "left_elbow",
+        "right_elbow",
+        "left_wrist",
+        "right_wrist",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee",
+        "left_ankle",
+        "right_ankle"
+      ],
+      "bilateral_role_detection": "front_vs_back_leg",
+      "joint_targets": {
+        "front_knee": {
+          "label": "Front Knee Flexion",
+          "landmarks": [
+            "front_hip",
+            "front_knee",
+            "front_ankle"
+          ],
+          "measurement_type": "3d_world_angle",
+          "target_angle": 98.0,
+          "min_acceptable": 88.0,
+          "max_acceptable": 115.0,
+          "minor_tolerance": 12.0,
+          "safe_min": 82.0,
+          "safe_max": 135.0,
+          "weight": 0.25,
+          "priority": 1,
+          "increase_instruction": "Gradually bend your front knee deeper toward a 90–105° stance, keeping the knee aligned over the ankle.",
+          "decrease_instruction": "Ease slightly out of the front knee bend so the knee stays stacked safely over the ankle.",
+          "arrow_on_increase": "bend_knee_down",
+          "arrow_on_decrease": "lift_from_lunge"
+        },
+        "back_knee": {
+          "label": "Back Knee Extension",
+          "landmarks": [
+            "back_hip",
+            "back_knee",
+            "back_ankle"
+          ],
+          "measurement_type": "3d_world_angle",
+          "target_angle": 174.0,
+          "min_acceptable": 162.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 10.0,
+          "safe_min": 148.0,
+          "safe_max": 180.0,
+          "weight": 0.18,
+          "priority": 2,
+          "increase_instruction": "Press into the outer edge of your back foot and straighten the back leg.",
+          "decrease_instruction": "Keep a subtle micro-softness if the back knee feels locked.",
+          "arrow_on_increase": "straighten_leg",
+          "arrow_on_decrease": "soften_knee"
+        },
+        "front_shoulder_abduction": {
+          "label": "Front Arm Elevation",
+          "landmarks": [
+            "front_hip",
+            "front_shoulder",
+            "front_elbow"
+          ],
+          "measurement_type": "2d_frontal_angle",
+          "target_angle": 90.0,
+          "min_acceptable": 78.0,
+          "max_acceptable": 102.0,
+          "minor_tolerance": 10.0,
+          "safe_min": 65.0,
+          "safe_max": 115.0,
+          "weight": 0.14,
+          "priority": 3,
+          "increase_instruction": "Raise your front arm slightly toward shoulder height.",
+          "decrease_instruction": "Lower your front arm slightly to shoulder level and relax the trapezius.",
+          "arrow_on_increase": "arm_up",
+          "arrow_on_decrease": "arm_down"
+        },
+        "back_shoulder_abduction": {
+          "label": "Back Arm Elevation",
+          "landmarks": [
+            "back_hip",
+            "back_shoulder",
+            "back_elbow"
+          ],
+          "measurement_type": "2d_frontal_angle",
+          "target_angle": 90.0,
+          "min_acceptable": 78.0,
+          "max_acceptable": 102.0,
+          "minor_tolerance": 10.0,
+          "safe_min": 65.0,
+          "safe_max": 115.0,
+          "weight": 0.14,
+          "priority": 3,
+          "increase_instruction": "Lift your back arm up to shoulder level—it often drops unnoticed.",
+          "decrease_instruction": "Lower your back arm gently to shoulder height.",
+          "arrow_on_increase": "arm_up",
+          "arrow_on_decrease": "arm_down"
+        },
+        "torso_lateral_tilt": {
+          "label": "Torso Upright Centering",
+          "landmarks": [
+            "mid_hip",
+            "mid_shoulder"
+          ],
+          "measurement_type": "torso_lateral_tilt",
+          "target_angle": 0.0,
+          "min_acceptable": -6.0,
+          "max_acceptable": 6.0,
+          "minor_tolerance": 6.0,
+          "safe_min": -14.0,
+          "safe_max": 14.0,
+          "weight": 0.19,
+          "priority": 1,
+          "increase_instruction": "Bring your torso upright directly over your pelvis instead of leaning toward the front leg.",
+          "decrease_instruction": "Bring your torso upright directly over your pelvis instead of leaning toward the front leg.",
+          "arrow_on_increase": "center_torso",
+          "arrow_on_decrease": "center_torso"
+        },
+        "shoulder_level": {
+          "label": "Shoulder Levelness",
+          "landmarks": [
+            "left_shoulder",
+            "right_shoulder"
+          ],
+          "measurement_type": "horizontal_level",
+          "target_angle": 0.0,
+          "min_acceptable": -5.0,
+          "max_acceptable": 5.0,
+          "minor_tolerance": 6.0,
+          "safe_min": -12.0,
+          "safe_max": 12.0,
+          "weight": 0.1,
+          "priority": 4,
+          "increase_instruction": "Level both shoulders evenly parallel to the floor.",
+          "decrease_instruction": "Level both shoulders evenly parallel to the floor.",
+          "arrow_on_increase": "level_shoulders",
+          "arrow_on_decrease": "level_shoulders"
+        }
+      },
+      "common_mistakes": [
+        "Leaning torso forward over the front thigh",
+        "Dropping the back arm below shoulder height",
+        "Front knee tracking inward past the big toe",
+        "Back leg bending or outer heel lifting"
+      ],
+      "visual_lines": [
+        "shoulder_line",
+        "arm_span_line",
+        "torso_plumb_line",
+        "front_shin_vertical"
+      ]
+    },
+    "adho_mukha_svanasana": {
+      "id": "adho_mukha_svanasana",
+      "sanskrit_name": "Adho Mukha Svanasana",
+      "english_name": "Downward Facing Dog",
+      "difficulty": "Beginner–Intermediate",
+      "category": "Inverted Extension",
+      "short_description": "Inverted V-shaped posture elongating the spine, opening shoulders, and lengthening the posterior chain.",
+      "validation_status": "provisional",
+      "expert_reviewer": null,
+      "last_reviewed": null,
+      "expert_notes": "Side profile required. Gentle knee bend is explicitly acceptable and therapeutically encouraged if hamstrings limit neutral spinal extension.",
+      "reference_video": "assets/reference_videos/adho_mukha_svanasana.mp4",
+      "camera": {
+        "preferred_view": "side",
+        "supported_views": [
+          "side"
+        ],
+        "recommended_height": "knee",
+        "distance_guidance": "Position the camera in side profile at 2.4–3.0 m and knee-to-hip height so hands, hips, and heels are all visible.",
+        "min_visibility": 0.5
+      },
+      "phases": {
+        "starting_position": "Begin in tabletop on hands and knees, hands shoulder-width apart, toes tucked.",
+        "correct_execution": "Press firmly through palms, lift hips up and back toward the ceiling, lengthen the spine from wrists to sitting bones, and gently lower heels toward the mat.",
+        "final_holding_position": "Inverted V-shape with long neutral spine, arms aligned with torso, knees straight or softly bent to preserve spinal length."
+      },
+      "relevant_landmarks": [
+        "left_shoulder",
+        "right_shoulder",
+        "left_elbow",
+        "right_elbow",
+        "left_wrist",
+        "right_wrist",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee",
+        "left_ankle",
+        "right_ankle",
+        "left_heel",
+        "right_heel"
+      ],
+      "camera_side_selection": "visible_profile_side",
+      "joint_targets": {
+        "shoulder_angle": {
+          "label": "Shoulder Openness (Wrist–Shoulder–Hip)",
+          "landmarks": [
+            "side_wrist",
+            "side_shoulder",
+            "side_hip"
+          ],
+          "measurement_type": "2d_sagittal_angle",
+          "target_angle": 170.0,
+          "min_acceptable": 152.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 12.0,
+          "safe_min": 135.0,
+          "safe_max": 180.0,
+          "weight": 0.28,
+          "priority": 1,
+          "increase_instruction": "Press your chest gently back toward your thighs to lengthen your shoulders inline with your spine.",
+          "decrease_instruction": "Avoid collapsing excessively through the armpits; maintain subtle rib-cage integration.",
+          "arrow_on_increase": "press_chest_back",
+          "arrow_on_decrease": "engage_ribs"
+        },
+        "hip_hinge": {
+          "label": "Hip Flexion Angle (Shoulder–Hip–Knee)",
+          "landmarks": [
+            "side_shoulder",
+            "side_hip",
+            "side_knee"
+          ],
+          "measurement_type": "2d_sagittal_angle",
+          "target_angle": 85.0,
+          "min_acceptable": 68.0,
+          "max_acceptable": 105.0,
+          "minor_tolerance": 14.0,
+          "safe_min": 55.0,
+          "safe_max": 120.0,
+          "weight": 0.26,
+          "priority": 1,
+          "increase_instruction": "Shift slightly forward or soften knees if your lower back feels compressed.",
+          "decrease_instruction": "Lift your sitting bones higher and back to create a clearer inverted V-shape.",
+          "arrow_on_increase": "shift_forward",
+          "arrow_on_decrease": "lift_hips_up_back"
+        },
+        "elbow_angle": {
+          "label": "Arm Extension",
+          "landmarks": [
+            "side_shoulder",
+            "side_elbow",
+            "side_wrist"
+          ],
+          "measurement_type": "2d_sagittal_angle",
+          "target_angle": 175.0,
+          "min_acceptable": 162.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 10.0,
+          "safe_min": 148.0,
+          "safe_max": 180.0,
+          "weight": 0.18,
+          "priority": 3,
+          "increase_instruction": "Extend your elbows fully without locking while rooting through the index knuckles.",
+          "decrease_instruction": "Micro-bend your elbows slightly if hyperextending.",
+          "arrow_on_increase": "extend_arm",
+          "arrow_on_decrease": "soften_elbow"
+        },
+        "knee_angle": {
+          "label": "Knee Angle (Hamstring Allowance)",
+          "landmarks": [
+            "side_hip",
+            "side_knee",
+            "side_ankle"
+          ],
+          "measurement_type": "2d_sagittal_angle",
+          "target_angle": 168.0,
+          "min_acceptable": 145.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 15.0,
+          "safe_min": 125.0,
+          "safe_max": 180.0,
+          "weight": 0.18,
+          "priority": 2,
+          "increase_instruction": "Gradually lengthen your heels toward the mat if your spine stays long (a soft knee bend is fine).",
+          "decrease_instruction": "Soften your knees slightly if your spine is rounding.",
+          "arrow_on_increase": "lengthen_legs",
+          "arrow_on_decrease": "soften_knee"
+        },
+        "ankle_angle": {
+          "label": "Ankle Dorsiflexion",
+          "landmarks": [
+            "side_knee",
+            "side_ankle",
+            "side_foot_index"
+          ],
+          "measurement_type": "2d_sagittal_angle",
+          "target_angle": 75.0,
+          "min_acceptable": 55.0,
+          "max_acceptable": 98.0,
+          "minor_tolerance": 14.0,
+          "safe_min": 45.0,
+          "safe_max": 115.0,
+          "weight": 0.1,
+          "priority": 4,
+          "increase_instruction": "Soften your ankles and knees slightly if calves feel overstretched.",
+          "decrease_instruction": "Allow your heels to settle gently toward the floor.",
+          "arrow_on_increase": "soften_ankle",
+          "arrow_on_decrease": "lower_heels"
+        }
+      },
+      "common_mistakes": [
+        "Rounding the upper or lower back due to tight hamstrings",
+        "Shifting too much weight forward over the wrists (plank-like)",
+        "Bending elbows outward",
+        "Forcing heels down at the expense of spinal length"
+      ],
+      "visual_lines": [
+        "spine_arm_line",
+        "leg_lines",
+        "inverted_v_apex"
+      ]
+    },
+    "bhujangasana": {
+      "id": "bhujangasana",
+      "sanskrit_name": "Bhujangasana",
+      "english_name": "Cobra Pose",
+      "difficulty": "Beginner",
+      "category": "Prone Spinal Extension",
+      "short_description": "Gentle prone thoracic backbend strengthening spinal extensors while protecting the lumbar spine.",
+      "validation_status": "provisional",
+      "expert_reviewer": null,
+      "last_reviewed": null,
+      "expert_notes": "Side profile required. Therapeutic Cobra emphasizes gentle thoracic lift with elbows slightly bent and hugged toward ribs, avoiding forced lumbar compression.",
+      "reference_video": "assets/reference_videos/bhujangasana.mp4",
+      "camera": {
+        "preferred_view": "side",
+        "supported_views": [
+          "side"
+        ],
+        "recommended_height": "floor",
+        "distance_guidance": "Place the camera low (near mat height) in side profile at 2.2–2.8 m so head, hands, hips, and toes are visible.",
+        "min_visibility": 0.5
+      },
+      "phases": {
+        "starting_position": "Lie prone on the mat with legs extended, tops of feet resting on the floor, and palms beside the lower ribs.",
+        "correct_execution": "Engage back muscles to lift chest gently forward and up while keeping elbows softly bent close to the torso and pelvis grounded.",
+        "final_holding_position": "Smooth thoracic extension, elbows slightly flexed, shoulders drawn down away from ears, pelvis resting on the mat."
+      },
+      "relevant_landmarks": [
+        "nose",
+        "left_ear",
+        "right_ear",
+        "left_shoulder",
+        "right_shoulder",
+        "left_elbow",
+        "right_elbow",
+        "left_wrist",
+        "right_wrist",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee",
+        "left_ankle",
+        "right_ankle"
+      ],
+      "camera_side_selection": "visible_profile_side",
+      "joint_targets": {
+        "elbow_flexion": {
+          "label": "Elbow Softness",
+          "landmarks": [
+            "side_shoulder",
+            "side_elbow",
+            "side_wrist"
+          ],
+          "measurement_type": "2d_sagittal_angle",
+          "target_angle": 140.0,
+          "min_acceptable": 115.0,
+          "max_acceptable": 165.0,
+          "minor_tolerance": 15.0,
+          "safe_min": 95.0,
+          "safe_max": 175.0,
+          "weight": 0.25,
+          "priority": 2,
+          "increase_instruction": "Lift slightly with steady arm support while hugging elbows toward your sides.",
+          "decrease_instruction": "Keep a gentle bend in your elbows so your shoulders stay down and lower back remains comfortable.",
+          "arrow_on_increase": "lift_chest",
+          "arrow_on_decrease": "soften_elbow"
+        },
+        "torso_extension": {
+          "label": "Spinal Extension (Shoulder–Hip–Knee)",
+          "landmarks": [
+            "side_shoulder",
+            "side_hip",
+            "side_knee"
+          ],
+          "measurement_type": "2d_sagittal_angle",
+          "target_angle": 148.0,
+          "min_acceptable": 130.0,
+          "max_acceptable": 166.0,
+          "minor_tolerance": 12.0,
+          "safe_min": 120.0,
+          "safe_max": 175.0,
+          "weight": 0.32,
+          "priority": 1,
+          "increase_instruction": "Ease down slightly if your lower back feels compressed; focus on lengthening forward.",
+          "decrease_instruction": "Gently lift your sternum forward and upward using upper-back engagement.",
+          "arrow_on_increase": "lower_chest_slightly",
+          "arrow_on_decrease": "lift_chest_up"
+        },
+        "torso_inclination": {
+          "label": "Torso Lift Angle from Horizontal",
+          "landmarks": [
+            "side_hip",
+            "side_shoulder"
+          ],
+          "measurement_type": "torso_inclination",
+          "target_angle": 62.0,
+          "min_acceptable": 45.0,
+          "max_acceptable": 76.0,
+          "minor_tolerance": 10.0,
+          "safe_min": 35.0,
+          "safe_max": 85.0,
+          "weight": 0.25,
+          "priority": 1,
+          "increase_instruction": "Maintain comfortable height without shrugging shoulders.",
+          "decrease_instruction": "Gradually lift your upper chest gently while keeping your pelvis grounded.",
+          "arrow_on_increase": "lower_chest_slightly",
+          "arrow_on_decrease": "lift_chest_up"
+        },
+        "knee_extension": {
+          "label": "Leg Extension",
+          "landmarks": [
+            "side_hip",
+            "side_knee",
+            "side_ankle"
+          ],
+          "measurement_type": "2d_sagittal_angle",
+          "target_angle": 174.0,
+          "min_acceptable": 160.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 10.0,
+          "safe_min": 145.0,
+          "safe_max": 180.0,
+          "weight": 0.18,
+          "priority": 4,
+          "increase_instruction": "Keep your legs long and grounded gently through the tops of your feet.",
+          "decrease_instruction": "Relax any tension behind the knees.",
+          "arrow_on_increase": "lengthen_legs",
+          "arrow_on_decrease": "soften_knee"
+        }
+      },
+      "common_mistakes": [
+        "Locking elbows straight and lifting pelvis off the mat",
+        "Shrugging shoulders up toward the ears",
+        "Compressing the lumbar spine by pushing too high too fast",
+        "Throwing the head sharply backward"
+      ],
+      "visual_lines": [
+        "torso_arc_line",
+        "arm_support_line",
+        "leg_floor_line"
+      ]
+    },
+    "setu_bandhasana": {
+      "id": "setu_bandhasana",
+      "sanskrit_name": "Setu Bandhasana",
+      "english_name": "Bridge Pose",
+      "difficulty": "Beginner",
+      "category": "Supine Backbend / Glute Activation",
+      "short_description": "Supine pelvic lift strengthening glutes and hamstrings while opening the chest and hip flexors.",
+      "validation_status": "provisional",
+      "expert_reviewer": null,
+      "last_reviewed": null,
+      "expert_notes": "Side profile required. Aim for neutral-to-open hip extension (shoulder-hip-knee approaching a smooth line) with shins near vertical.",
+      "reference_video": "assets/reference_videos/setu_bandhasana.mp4",
+      "camera": {
+        "preferred_view": "side",
+        "supported_views": [
+          "side"
+        ],
+        "recommended_height": "floor",
+        "distance_guidance": "Place the camera low in side profile at 2.2–2.8 m so shoulders, hips, knees, and feet are clearly visible.",
+        "min_visibility": 0.5
+      },
+      "phases": {
+        "starting_position": "Lie supine with knees bent, feet hip-width apart and flat on the mat near sitting bones, arms alongside torso.",
+        "correct_execution": "Press evenly through both feet and shoulders, engage glutes, and lift hips upward until thighs and torso form a smooth bridge.",
+        "final_holding_position": "Hips lifted cleanly, shins near vertical (knees near 90°), neck relaxed and aligned."
+      },
+      "relevant_landmarks": [
+        "left_shoulder",
+        "right_shoulder",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee",
+        "left_ankle",
+        "right_ankle",
+        "left_wrist",
+        "right_wrist"
+      ],
+      "camera_side_selection": "visible_profile_side",
+      "joint_targets": {
+        "hip_bridge_angle": {
+          "label": "Hip Extension (Shoulder–Hip–Knee)",
+          "landmarks": [
+            "side_shoulder",
+            "side_hip",
+            "side_knee"
+          ],
+          "measurement_type": "2d_sagittal_angle",
+          "target_angle": 172.0,
+          "min_acceptable": 156.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 12.0,
+          "safe_min": 135.0,
+          "safe_max": 180.0,
+          "weight": 0.42,
+          "priority": 1,
+          "increase_instruction": "Press through your heels and engage your glutes to lift your hips slightly higher toward a straight shoulder-hip-knee line.",
+          "decrease_instruction": "Lower your pelvis slightly if your lower back feels overarched.",
+          "arrow_on_increase": "lift_hips_up",
+          "arrow_on_decrease": "lower_hips_slightly"
+        },
+        "knee_flexion": {
+          "label": "Knee Angle (Foot Placement)",
+          "landmarks": [
+            "side_hip",
+            "side_knee",
+            "side_ankle"
+          ],
+          "measurement_type": "2d_sagittal_angle",
+          "target_angle": 90.0,
+          "min_acceptable": 75.0,
+          "max_acceptable": 106.0,
+          "minor_tolerance": 12.0,
+          "safe_min": 65.0,
+          "safe_max": 120.0,
+          "weight": 0.32,
+          "priority": 2,
+          "increase_instruction": "Walk your feet slightly farther forward so your shins become closer to vertical.",
+          "decrease_instruction": "Walk your heels slightly closer toward your hips so knees stack over ankles.",
+          "arrow_on_increase": "feet_forward",
+          "arrow_on_decrease": "feet_back"
+        },
+        "torso_inclination": {
+          "label": "Bridge Torso Slope",
+          "landmarks": [
+            "side_shoulder",
+            "side_hip"
+          ],
+          "measurement_type": "torso_inclination",
+          "target_angle": 66.0,
+          "min_acceptable": 52.0,
+          "max_acceptable": 78.0,
+          "minor_tolerance": 10.0,
+          "safe_min": 42.0,
+          "safe_max": 86.0,
+          "weight": 0.26,
+          "priority": 1,
+          "increase_instruction": "Keep weight grounded in your shoulders while breathing steadily.",
+          "decrease_instruction": "Lift your pelvis slightly higher by pressing evenly into your feet.",
+          "arrow_on_increase": "lower_hips_slightly",
+          "arrow_on_decrease": "lift_hips_up"
+        }
+      },
+      "common_mistakes": [
+        "Incomplete hip lift leaving hips sagging",
+        "Feet placed too far forward or too close to glutes",
+        "Knees splaying outward (observable when frontal view available)",
+        "Overarching lower back instead of engaging glutes"
+      ],
+      "visual_lines": [
+        "bridge_line",
+        "shin_vertical_line",
+        "floor_reference"
+      ]
+    },
+    "balasana": {
+      "id": "balasana",
+      "sanskrit_name": "Balasana",
+      "english_name": "Child's Pose",
+      "difficulty": "Beginner",
+      "category": "Restorative Flexion",
+      "short_description": "Restorative forward-folding posture gently releasing the lower back, hips, and shoulders.",
+      "validation_status": "provisional",
+      "expert_reviewer": null,
+      "last_reviewed": null,
+      "expert_notes": "Side profile required. Deep knee and hip flexion; bolster or folded blanket under hips/head should be encouraged when knee/ankle comfort limits depth.",
+      "reference_video": "assets/reference_videos/balasana.mp4",
+      "camera": {
+        "preferred_view": "side",
+        "supported_views": [
+          "side"
+        ],
+        "recommended_height": "floor",
+        "distance_guidance": "Place the camera near floor height in side profile at 2.0–2.6 m showing outstretched arms, hips, and feet.",
+        "min_visibility": 0.5
+      },
+      "phases": {
+        "starting_position": "Kneel on the mat with big toes together and knees comfortably apart or together.",
+        "correct_execution": "Exhale and settle hips gently back toward heels while walking arms forward (or resting alongside legs) and lowering forehead toward the mat.",
+        "final_holding_position": "Deep comfortable hip and knee flexion, spine rounded and relaxed, arms lengthened forward."
+      },
+      "relevant_landmarks": [
+        "nose",
+        "left_shoulder",
+        "right_shoulder",
+        "left_elbow",
+        "right_elbow",
+        "left_wrist",
+        "right_wrist",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee",
+        "left_ankle",
+        "right_ankle"
+      ],
+      "camera_side_selection": "visible_profile_side",
+      "joint_targets": {
+        "hip_flexion": {
+          "label": "Hip Flexion (Torso-to-Thigh)",
+          "landmarks": [
+            "side_shoulder",
+            "side_hip",
+            "side_knee"
+          ],
+          "measurement_type": "2d_sagittal_angle",
+          "target_angle": 36.0,
+          "min_acceptable": 18.0,
+          "max_acceptable": 58.0,
+          "minor_tolerance": 15.0,
+          "safe_min": 12.0,
+          "safe_max": 85.0,
+          "weight": 0.34,
+          "priority": 1,
+          "increase_instruction": "Widen your knees slightly or place a cushion between thighs and torso if needed for comfort.",
+          "decrease_instruction": "Gently settle your hips back toward your heels to soften the torso toward the mat.",
+          "arrow_on_increase": "widen_or_support",
+          "arrow_on_decrease": "hips_back_down"
+        },
+        "knee_flexion": {
+          "label": "Knee Flexion",
+          "landmarks": [
+            "side_hip",
+            "side_knee",
+            "side_ankle"
+          ],
+          "measurement_type": "2d_sagittal_angle",
+          "target_angle": 40.0,
+          "min_acceptable": 22.0,
+          "max_acceptable": 65.0,
+          "minor_tolerance": 15.0,
+          "safe_min": 18.0,
+          "safe_max": 95.0,
+          "weight": 0.3,
+          "priority": 1,
+          "increase_instruction": "Place a folded blanket behind your knees if deep knee flexion feels uncomfortable.",
+          "decrease_instruction": "Allow your hips to settle gently closer to your heels within comfortable knee limits.",
+          "arrow_on_increase": "ease_knee_bend",
+          "arrow_on_decrease": "hips_back_down"
+        },
+        "shoulder_reach": {
+          "label": "Forward Arm Reach (Wrist–Shoulder–Hip)",
+          "landmarks": [
+            "side_wrist",
+            "side_shoulder",
+            "side_hip"
+          ],
+          "measurement_type": "2d_sagittal_angle",
+          "target_angle": 155.0,
+          "min_acceptable": 130.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 18.0,
+          "safe_min": 90.0,
+          "safe_max": 180.0,
+          "weight": 0.2,
+          "priority": 2,
+          "increase_instruction": "Walk your fingertips slightly farther forward if comfortable in the shoulders.",
+          "decrease_instruction": "Soften your elbows or rest arms beside your legs if shoulders feel tight.",
+          "arrow_on_increase": "reach_forward",
+          "arrow_on_decrease": "soften_shoulders"
+        },
+        "elbow_extension": {
+          "label": "Extended Arm Comfort",
+          "landmarks": [
+            "side_shoulder",
+            "side_elbow",
+            "side_wrist"
+          ],
+          "measurement_type": "2d_sagittal_angle",
+          "target_angle": 165.0,
+          "min_acceptable": 140.0,
+          "max_acceptable": 180.0,
+          "minor_tolerance": 15.0,
+          "safe_min": 110.0,
+          "safe_max": 180.0,
+          "weight": 0.16,
+          "priority": 3,
+          "increase_instruction": "Lengthen gently through your forearms while keeping shoulders relaxed.",
+          "decrease_instruction": "Allow elbows to rest comfortably on the mat.",
+          "arrow_on_increase": "extend_arm",
+          "arrow_on_decrease": "soften_elbow"
+        }
+      },
+      "common_mistakes": [
+        "Hips hovering high off heels without support when knees are comfortable",
+        "Tensing shoulders and neck instead of resting forehead on mat or block",
+        "Forcing knee flexion beyond comfortable mobility"
+      ],
+      "visual_lines": [
+        "torso_fold_line",
+        "arm_reach_line",
+        "thigh_shin_fold"
+      ]
+    }
+  }
+}

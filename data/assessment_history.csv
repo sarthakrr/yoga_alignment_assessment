@@ -1,0 +1,35 @@
+session_id,date_utc,asana_id,asana_name,source_type,duration_seconds,overall_score,classification,measurement_coverage,mean_confidence,validation_status,identified_corrections
+ya-0001,2026-12-05T18:16:19+00:00,trikonasana,Trikonasana (Triangle Pose),live_webcam,9.3,,Unable to Assess,0.0,0.0,provisional,Aligned within target range
+ya-0002,2026-12-05T18:16:21+00:00,trikonasana,Trikonasana (Triangle Pose),live_webcam,11.3,,Unable to Assess,0.0,0.0,provisional,Aligned within target range
+ya-0003,2026-12-05T18:19:50+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,22.5,,Unable to Assess,0.0,0.0,provisional,Aligned within target range
+ya-0004,2026-12-05T18:20:46+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,77.7,,Unable to Assess,0.0,0.0,provisional,Aligned within target range
+ya-0005,2026-12-05T18:22:04+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,5.3,,Unable to Assess,0.0,0.0,provisional,Aligned within target range
+ya-0006,2026-12-05T18:27:22+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,35.8,,Unable to Assess,0.0,0.0,provisional,Aligned within target range
+ya-0007,2026-12-05T18:28:15+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,6.2,,Unable to Assess,0.0,0.0,provisional,Aligned within target range
+ya-0008,2026-12-05T19:08:42+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,14.7,,Unable to Assess,0.0,0.0,provisional,Aligned within target range
+ya-0009,2026-12-05T19:24:25+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,159.2,,Unable to Assess,0.38,0.972,provisional,Aligned within target range
+ya-0010,2026-12-06T06:52:53+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,4.0,84.0,Aligned,1.0,0.92,verified,Aligned within target range
+ya-0011,2026-12-06T06:54:03+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,4.0,84.0,Aligned,1.0,0.92,verified,Aligned within target range
+ya-0012,2026-12-06T06:54:43+00:00,tadasana,Tadasana (Mountain Pose),live_webcam,4.0,84.0,Aligned,1.0,0.92,verified,Aligned within target range
+ya-0013,2026-12-06T06:57:14+00:00,tadasana,Tadasana (Mountain Pose),live_webcam,17.7,89.3,Aligned,1.0,0.86,verified,Aligned within target range
+ya-0014,2026-12-06T06:58:09+00:00,tadasana,Tadasana (Mountain Pose),live_webcam,13.9,87.3,Aligned,1.0,0.85,verified,Aligned within target range
+ya-0015,2026-12-06T06:59:41+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,14.3,87.4,Aligned,1.0,0.88,verified,Aligned within target range
+ya-0016,2026-12-06T07:01:47+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,7.6,87.7,Aligned,1.0,0.91,verified,Aligned within target range
+ya-0017,2026-12-06T07:02:56+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,16.9,92.6,Aligned,1.0,0.91,verified,Aligned within target range
+ya-0018,2026-12-06T07:04:50+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,12.9,87.4,Aligned,1.0,0.85,verified,Aligned within target range
+ya-0019,2026-12-06T07:14:37+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,6.1,85.1,Aligned,1.0,0.91,verified,Aligned within target range
+ya-0020,2026-12-06T07:21:41+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,14.9,91.7,Aligned,1.0,0.92,verified,Aligned within target range
+ya-0021,2026-12-06T07:25:11+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,12.7,83.9,Aligned,1.0,0.93,verified,Aligned within target range
+ya-0022,2026-12-06T07:37:43+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,13.8,90.5,Aligned,1.0,0.92,verified,Aligned within target range
+ya-0023,2026-12-06T07:40:01+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,9.4,87.1,Aligned,1.0,0.93,verified,Aligned within target range
+ya-0024,2026-12-06T07:40:43+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,10.9,89.8,Aligned,1.0,0.87,verified,Aligned within target range
+ya-0025,2026-12-06T07:41:26+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,10.1,80.3,Aligned,1.0,0.89,verified,Aligned within target range
+ya-0026,2026-12-07T07:18:06+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,10.0,86.4,Aligned,1.0,0.93,verified,Aligned within target range
+ya-0027,2026-12-07T07:21:29+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,5.3,90.8,Aligned,1.0,0.94,verified,Aligned within target range
+ya-0028,2026-12-07T07:22:03+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,14.1,86.2,Aligned,1.0,0.93,verified,Aligned within target range
+ya-0029,2026-12-07T07:47:41+00:00,adho_mukha_svanasana,Adho Mukha Svanasana (Downward Facing Dog),live_webcam,15.6,84.7,Aligned,1.0,0.86,verified,Aligned within target range
+ya-0030,2026-12-07T14:26:35+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,16.7,91.7,Aligned,1.0,0.93,verified,Aligned within target range
+ya-0031,2026-12-08T03:30:16+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,5.7,88.3,Aligned,1.0,0.87,verified,Aligned within target range
+ya-0032,2026-12-08T03:56:47+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,14.0,82.8,Aligned,1.0,0.95,verified,Aligned within target range
+ya-0033,2026-12-08T04:34:32+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,9.4,87.2,Aligned,1.0,0.94,verified,Aligned within target range
+ya-0034,2026-12-08T08:52:26+00:00,vrikshasana,Vrikshasana (Tree Pose),live_webcam,13.1,88.3,Aligned,1.0,0.93,verified,Aligned within target range

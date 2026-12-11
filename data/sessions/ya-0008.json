@@ -1,0 +1,101 @@
+{
+  "session_id": "ya-0008",
+  "date_utc": "2026-12-05T19:08:42+00:00",
+  "asana_id": "vrikshasana",
+  "asana_name": "Vrikshasana (Tree Pose)",
+  "source_type": "live_webcam",
+  "duration_seconds": 14.7,
+  "overall_score": null,
+  "classification": "Unable to Assess",
+  "measurement_coverage": 0.0,
+  "mean_confidence": 0.0,
+  "validation_status": "provisional",
+  "identified_corrections": "Aligned within target range",
+  "joints": [
+    {
+      "joint_key": "standing_knee",
+      "label": "Standing Knee Extension",
+      "current_angle": null,
+      "target_angle": 175.0,
+      "min_acceptable": 165.0,
+      "max_acceptable": 180.0,
+      "deviation_deg": null,
+      "status": "unable",
+      "instruction": "Standing Knee Extension: landmark visibility too low to assess reliably."
+    },
+    {
+      "joint_key": "raised_knee",
+      "label": "Raised Knee Flexion",
+      "current_angle": null,
+      "target_angle": 55.0,
+      "min_acceptable": 35.0,
+      "max_acceptable": 85.0,
+      "deviation_deg": null,
+      "status": "unable",
+      "instruction": "Raised Knee Flexion: landmark visibility too low to assess reliably."
+    },
+    {
+      "joint_key": "raised_hip_abduction",
+      "label": "Raised Hip Opening",
+      "current_angle": null,
+      "target_angle": 125.0,
+      "min_acceptable": 108.0,
+      "max_acceptable": 145.0,
+      "deviation_deg": null,
+      "status": "unable",
+      "instruction": "Raised Hip Opening: landmark visibility too low to assess reliably."
+    },
+    {
+      "joint_key": "torso_lateral_tilt",
+      "label": "Torso Vertical Balance",
+      "current_angle": null,
+      "target_angle": 0.0,
+      "min_acceptable": -6.0,
+      "max_acceptable": 6.0,
+      "deviation_deg": null,
+      "status": "unable",
+      "instruction": "Torso Vertical Balance: landmark visibility too low to assess reliably."
+    },
+    {
+      "joint_key": "hip_level",
+      "label": "Pelvic Levelness",
+      "current_angle": null,
+      "target_angle": 0.0,
+      "min_acceptable": -6.0,
+      "max_acceptable": 6.0,
+      "deviation_deg": null,
+      "status": "unable",
+      "instruction": "Pelvic Levelness: landmark visibility too low to assess reliably."
+    }
+  ],
+  "angle_timeline": [
+    {
+      "time_s": 0.0,
+      "overall_score": null
+    },
+    {
+      "time_s": 0.5,
+      "overall_score": null
+    },
+    {
+      "time_s": 1.1,
+      "overall_score": null
+    },
+    {
+      "time_s": 1.6,
+      "overall_score": null
+    },
+    {
+      "time_s": 2.5,
+      "overall_score": null
+    },
+    {
+      "time_s": 3.0,
+      "overall_score": null
+    }
+  ],
+  "frames": {
+    "initial": "/Users/sarthakkumar/.gemini/antigravity/scratch/yoga_alignment_assessment/data/sessions/ya-0008_initial.jpg",
+    "latest": "/Users/sarthakkumar/.gemini/antigravity/scratch/yoga_alignment_assessment/data/sessions/ya-0008_latest.jpg"
+  }
+}
